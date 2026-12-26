@@ -9,7 +9,7 @@ export function Field({ label, name, area, className = '', ...p }: { label: stri
   return (
     <div className={className}>
       <label htmlFor={id} className="lab">{label}{p.required && <span className="text-accent"> *</span>}</label>
-      {area ? <textarea id={id} name={name} required={p.required} maxLength={p.maxLength ?? 5000} rows={6} className="field" /> : <input id={id} name={name} className="field" {...p} />}
+      {area ? <textarea id={id} name={name} required={p.required} defaultValue={p.defaultValue} maxLength={p.maxLength ?? 5000} rows={6} className="field" /> : <input id={id} name={name} className="field" {...p} />}
     </div>
   );
 }
@@ -31,8 +31,8 @@ export function MessageForm({ kind }: { kind: 'contact' | 'service' | 'carriere'
     <form className="grid gap-5 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); const data = Object.fromEntries(new FormData(e.currentTarget)); run(async (lang) => { await post('/api/messages', { ...data, kind }, lang); setDone(true); }); }}>
       <Field label={t('Nom complet', 'Full name')} name="name" required maxLength={200} autoComplete="name" />
       <Field label="Email" name="email" type="email" required maxLength={254} autoComplete="email" />
-      <Field label={t('Téléphone', 'Phone')} name="phone" type="tel" maxLength={30} autoComplete="tel" />
-      {kind === 'carriere' ? <Field label={t('Poste souhaité', 'Desired position')} name="subject" required maxLength={200} /> : <Field label={t('Entreprise', 'Company')} name="company" maxLength={200} autoComplete="organization" />}
+      <Field label={t('Téléphone', 'Phone')} name="phone" type="tel" maxLength={30} autoComplete="tel" className={kind === 'carriere' ? '' : 'sm:col-span-2'} />
+      {kind === 'carriere' ? <Field label={t('Poste souhaité', 'Desired position')} name="subject" required maxLength={200} /> : null}
       <Field className="sm:col-span-2" area label={kind === 'carriere' ? t('Votre parcours et vos motivations (ajoutez un lien vers votre CV)', 'Your background and motivation (add a link to your CV)') : t('Votre message (n’indiquez pas d’information médicale ici)', 'Your message (please leave out medical information)')} name="message" required />
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
       {error && <div className="sm:col-span-2"><Alert>{error}</Alert></div>}
@@ -46,6 +46,7 @@ export function NewsletterForm() {
   return (
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); const email = new FormData(e.currentTarget).get('email'); run(async () => { await post('/api/messages', { kind: 'newsletter', email, lang }, lang); setDone(true); }); }}>
       <div className="flex flex-col gap-3 sm:flex-row"><input type="email" name="email" required aria-label="Email" placeholder={t('Votre adresse email', 'Your email address')} autoComplete="email" className="field" /><Submit busy={busy}>{t('S’inscrire', 'Subscribe')}</Submit></div>
+      <p className="text-[15px]">{t('En vous inscrivant, vous acceptez de recevoir La Lettre. Désinscription sur simple demande.', 'By subscribing you agree to receive the Letter. Unsubscribe at any time by asking us.')}</p>
       {error && <Alert>{error}</Alert>}
     </form>
   );

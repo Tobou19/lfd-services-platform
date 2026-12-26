@@ -5,9 +5,10 @@ Next.js 16, TypeScript, Tailwind 4, Supabase, Stripe, CinetPay (MTN MoMo et Oran
 
 ## Démarrer
 
-1. Node 22 ou plus, puis `npm install`.
+1. Node 22, puis `npm install`.
 2. Créer un projet Supabase vierge et exécuter `supabase/schema.sql` dans l'éditeur SQL. `supabase/seed-demo.sql` ajoute des fiches de démonstration (facultatif).
 3. Dans Supabase, garder « Confirm email » **activé** : un bénéficiaire voit ses factures grâce à son email vérifié.
+   Dans Authentication > URL Configuration : Site URL = adresse du site, Redirect URLs = `<adresse>/**`. Brancher un SMTP (Resend par exemple) : l'envoi intégré à Supabase est très limité.
 4. Copier `.env.example` en `.env.local` et le remplir. `npm run dev`, puis http://localhost:3000.
 5. Créer un compte sur `/inscription`, puis lui donner le rôle admin :
    `UPDATE public.profiles SET role = 'admin' WHERE email = '…';`
@@ -19,10 +20,10 @@ Sans clés, la vitrine s'affiche et les portails indiquent qu'ils sont indisponi
 | À changer | Où |
 |---|---|
 | Textes, menu, 8 services, chiffres, charte, marques (FR et EN) | `lib/site.ts` |
-| Email, WhatsApp, adresse, réseaux sociaux | `.env.local` (une ligne vide n'est pas affichée) |
+| Email, WhatsApp, téléphones, adresse, réseaux sociaux | `.env.local` (une ligne vide n'est pas affichée) |
 | Factures, événements, médias, produits, cours, tarifs, demandes | `/admin` |
 | Couleurs et polices | `app/globals.css` |
-| Visuels | `components/Art.tsx` (dessins originaux, à remplacer par vos photos) |
+| Photos et logo | `lib/photos.ts`, `public/images` |
 
 ## Correspondance avec le site modèle
 
@@ -51,6 +52,7 @@ Ajouts du cahier des charges : `/payer-facture`, `/paiement-confirme`, `/connexi
 
 - `npm run typecheck`, `npm test`, `npm run build`
 - `PAYMENT_WEBHOOK_SECRET=… npm run test:webhook -- <UUID_FACTURE>` : crée un vrai règlement, sur une facture de test uniquement.
+- L'offre Vercel Hobby est réservée à un usage non commercial : passer en Pro avant d'encaisser.
 - Publier sur Vercel ou tout hébergeur Node, avec les variables de `.env.example`.
 - `supabase/reset-test-data.sql` vide les données de test avant l'ouverture. **Irréversible** : il efface aussi les comptes clients. Sauvegarder d'abord.
 

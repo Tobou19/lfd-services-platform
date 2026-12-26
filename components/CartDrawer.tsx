@@ -8,7 +8,7 @@ import { PayPanel } from './PayPanel';
 import { useSite } from './Providers';
 
 export function CartDrawer() {
-  const { t, lang, currency, cart, setQty, clearCart, cartOpen, setCartOpen } = useSite(), ref = useRef<HTMLDialogElement>(null);
+  const { t, lang, currency, cart, setQty, cartOpen, setCartOpen } = useSite(), ref = useRef<HTMLDialogElement>(null);
   const [step, setStep] = useState<'cart' | 'form'>('cart'), [order, setOrder] = useState<{ id: string; reference_code: string; amount: number; currency: string } | null>(null), { busy, error, run } = useSubmit();
   useEffect(() => { const d = ref.current!; if (cartOpen && !d.open) d.showModal(); if (!cartOpen && d.open) d.close(); }, [cartOpen]);
   const close = () => { setCartOpen(false); setStep('cart'); setOrder(null); };
@@ -25,7 +25,7 @@ export function CartDrawer() {
                 <div className="flex items-center text-strong"><button className="flex h-11 w-9 items-center justify-center hover:text-accent" onClick={() => setQty(p, q - 1)} aria-label={`${t('Retirer un', 'Remove one')} ${p.title}`}><Minus size={16} /></button><span className="w-7 text-center tabular-nums">{q}</span><button className="flex h-11 w-9 items-center justify-center hover:text-accent" disabled={!p.is_digital && q >= p.stock_quantity} onClick={() => setQty(p, q + 1)} aria-label={`${t('Ajouter un', 'Add one')} ${p.title}`}><Plus size={16} /></button></div></li>))}</ul>
             <p className="flex justify-between font-head text-2xl font-semibold text-strong"><span>Total</span><span className="text-accent">{money(total, currency, lang)}</span></p>
             {step === 'cart' ? <button className="btn-gold" onClick={() => setStep('form')}>{t('Valider la commande', 'Check out')}</button> : (
-              <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.currentTarget)); run(async () => { setOrder(await post('/api/orders', { ...f, currency, items: cart.map((l) => ({ product_id: l.product.id, quantity: l.quantity })) }, lang)); clearCart(); }); }}>
+              <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.currentTarget)); run(async () => { setOrder(await post('/api/orders', { ...f, currency, items: cart.map((l) => ({ product_id: l.product.id, quantity: l.quantity })) }, lang)); }); }}>
                 <Field label={t('Nom complet', 'Full name')} name="name" required autoComplete="name" /><Field label="Email" name="email" type="email" required autoComplete="email" /><Field label={t('Téléphone', 'Phone')} name="phone" type="tel" required autoComplete="tel" />
                 {physical && <Field label={t('Adresse de livraison', 'Delivery address')} name="address" required autoComplete="street-address" />}
                 {error && <Alert>{error}</Alert>}<Submit busy={busy}>{t('Passer au paiement', 'Proceed to payment')}</Submit>

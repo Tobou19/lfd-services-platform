@@ -1,5 +1,6 @@
 'use client';
 import { ChevronDown, Menu, ShoppingBag, X } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -16,7 +17,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-ink" onKeyDown={(e) => { if (e.key === 'Escape') { setSub(''); setOpen(false); } }}>
       <div className="wrap flex min-h-[84px] max-w-[1400px] items-center gap-3 sm:gap-5">
-        <Link href="/" className="mr-auto whitespace-nowrap font-head text-xl text-strong sm:text-2xl">(LFD)<span className="text-accent">-Services</span></Link>
+        <Link href="/" className="mr-auto whitespace-nowrap font-head text-xl text-strong sm:text-2xl flex items-center gap-3"><Image src="/images/logo-lfd.png" alt="" width={52} height={52} priority /><span>(LFD)<span className="text-accent">-Services</span></span></Link>
         <label className="hidden sm:block"><span className="sr-only">{t('Devise', 'Currency')}</span>
           <select value={currency} onChange={(e) => setCurrency(e.target.value as Currency)} className="h-11 bg-ink px-1 text-[15px] text-strong">{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select></label>
         <button onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className="h-11 min-w-11 text-[15px] text-strong hover:text-accent" aria-label={t('Switch to English', 'Passer en français')}>{lang === 'fr' ? 'EN' : 'FR'}</button>

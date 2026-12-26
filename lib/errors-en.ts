@@ -22,7 +22,25 @@ const EN: Record<string, string> = {
   'La salle n’est pas encore ouverte.': 'The room is not open yet.',
   'Accès réservé.': 'Access restricted.',
   'Réservation expirée. Recommencez pour obtenir une nouvelle place.': 'Your hold has expired. Start again to get a new slot.',
+  'Votre panier est vide.': 'Your cart is empty.',
+  'Choisissez une séance.': 'Choose a session.',
+  'Choisissez un format.': 'Choose a format.',
+  'Créneau invalide.': 'Invalid time slot.',
+  'Vous avez déjà trois demandes en attente. Notre équipe va vous répondre.': 'You already have three pending requests. Our team will reply to you.',
+  'Un billet a déjà été émis pour cet email.': 'A ticket has already been issued for this email.',
+  'Quantité invalide.': 'Invalid quantity.',
+  'Requête invalide.': 'Invalid request.',
+  'Connexion requise.': 'Please sign in.',
+  'Ce cours est payant.': 'This course must be paid for.',
+  'Cours introuvable.': 'Course not found.',
+  'Facture introuvable.': 'Invoice not found.',
+  'Fichier indisponible.': 'File unavailable.',
+  'Reçu introuvable.': 'Receipt not found.',
+  'Téléchargement introuvable.': 'Download not found.',
+  'Billet introuvable ou déjà réglé.': 'Ticket not found or already paid.',
+  'Commande introuvable ou déjà réglée.': 'Order not found or already paid.',
+  'Réservation introuvable ou sans paiement attendu.': 'Booking not found or no payment due.',
   'Transaction introuvable.': 'Transaction not found.',
 };
 export const localError = (m: string, lang: string) =>
-  lang === 'en' ? EN[m] ?? m.replace(/^Champ obligatoire : /, 'Required field: ').replace(/^Stock insuffisant : /, 'Insufficient stock: ') : m;
+  lang === 'en' ? EN[m] ?? m.replace(/^Champ obligatoire : /, 'Required field: ').replace(/^Champ trop long : /, 'Field too long: ').replace(/^Stock insuffisant : /, 'Insufficient stock: ') : m;

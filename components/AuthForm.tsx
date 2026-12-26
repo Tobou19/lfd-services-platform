@@ -25,7 +25,7 @@ export function AuthForm({ signup, redirect }: { signup?: boolean; redirect?: st
   if (sent) return <Alert ok>{t('Compte créé. Ouvrez le lien envoyé par email pour l’activer.', 'Account created. Open the link we emailed you to activate it.')}</Alert>;
   const q = target ? `?redirect=${encodeURIComponent(target)}` : '';
   return <form className="space-y-5" onSubmit={submit}>
-    {signup && <><Field label={t('Nom complet', 'Full name')} name="full_name" required maxLength={200} autoComplete="name" /><Field label={t('Téléphone', 'Phone')} name="phone" type="tel" maxLength={30} autoComplete="tel" /><Field label={t('Entreprise', 'Company')} name="company_name" maxLength={200} autoComplete="organization" /></>}
+    {signup && <><Field label={t('Nom complet', 'Full name')} name="full_name" required maxLength={200} autoComplete="name" /><Field label={t('Téléphone', 'Phone')} name="phone" type="tel" maxLength={30} autoComplete="tel" /></>}
     <Field label="Email" name="email" type="email" required autoComplete="email" /><Field label={signup ? t('Mot de passe (8 caractères minimum)', 'Password (at least 8 characters)') : t('Mot de passe', 'Password')} name="password" type="password" required minLength={signup ? 8 : 1} autoComplete={signup ? 'new-password' : 'current-password'} />
     {signup && <label className="block"><span className="lab">{t('Devise préférée', 'Preferred currency')}</span><select name="preferred_currency" defaultValue={currency} className="field">{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select></label>}
     {error && <Alert>{error}</Alert>}<Submit busy={busy} className="btn-gold w-full">{signup ? t('Créer mon compte', 'Create my account') : t('Se connecter', 'Sign in')}</Submit>

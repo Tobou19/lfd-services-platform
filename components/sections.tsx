@@ -46,7 +46,7 @@ export async function Figures() {
 }
 export async function Brands() {
   const { t } = await getT();
-  return <section className="border-y border-line py-14"><div className="wrap"><h2 className="kick text-center">{t('Écosystème et moyens de paiement', 'Ecosystem and payment methods')}</h2><ul className="mt-6 flex flex-wrap items-center justify-center gap-x-14 gap-y-6">{brands.map((b) => <li key={b} className="font-head text-2xl font-semibold text-strong">{b}</li>)}</ul></div></section>;
+  return <section className="border-y border-line py-14"><div className="wrap"><h2 className="kick text-center">{t('Nos enseignes et moyens de paiement', 'Our brands and payment methods')}</h2><ul className="mt-6 flex flex-wrap items-center justify-center gap-x-14 gap-y-6">{brands.map((b) => <li key={b} className="font-head text-2xl font-semibold text-strong">{b}</li>)}</ul></div></section>;
 }
 export async function Newsletter() {
   const { t } = await getT();
@@ -54,8 +54,8 @@ export async function Newsletter() {
 }
 export async function ContactStrip() {
   const { t } = await getT();
-  const items = [[t('Adresse', 'Address'), site.address, ''], ['Email', site.email, `mailto:${site.email}`], ['WhatsApp', site.whatsapp, whatsappLink()]].filter((x) => x[1]);
-  return <section className="wrap flex flex-wrap justify-between gap-8 py-14">{items.map(([k, v, h]) => <div key={k}><p className="kick !mb-1">{k}</p><p className="break-words font-head text-2xl font-semibold text-strong">{h ? <a href={h} className="hover:text-accent">{v}</a> : v}</p></div>)}</section>;
+  const items = [[t('Adresse', 'Address'), site.address, ''], ['Email', site.email, `mailto:${site.email}`], ['WhatsApp', site.whatsapp, whatsappLink()], ...site.phones.map((p) => [t('Téléphone', 'Phone'), p, `tel:${p.replace(/[^+\d]/g, '')}`])].filter((x) => x[1]);
+  return <section className="wrap flex flex-wrap justify-between gap-8 py-14">{items.map(([k, v, h]) => <div key={k + v}><p className="kick !mb-1">{k}</p><p className="break-words font-head text-2xl font-semibold text-strong">{h ? <a href={h} className="hover:text-accent">{v}</a> : v}</p></div>)}</section>;
 }
 export async function Shortcuts() {
   const { t } = await getT();

@@ -283,6 +283,10 @@ DECLARE ev public.live_seminars_events; taken INT; tid UUID;
 BEGIN
   SELECT * INTO ev FROM public.live_seminars_events WHERE id = p_event FOR UPDATE;
   IF NOT FOUND OR ev.end_time < now() THEN RETURN jsonb_build_object('error','closed'); END IF;
+  -- Événement gratuit : un seul billet par email (évite l'envoi répété d'emails et le blocage des places).
+  IF ev.ticket_price_xaf = 0 AND EXISTS (SELECT 1 FROM public.event_tickets WHERE event_id = p_event AND lower(attendee_email) = lower(p_email)) THEN
+    RETURN jsonb_build_object('error','already');
+  END IF;
   IF ev.max_capacity IS NOT NULL THEN
     SELECT count(*) INTO taken FROM public.event_tickets
       WHERE event_id = p_event AND (payment_status = 'paid' OR created_at > now() - interval '60 minutes');
@@ -294,8 +298,41 @@ BEGIN
   RETURN jsonb_build_object('id',tid,'amount',ev.ticket_price_xaf,'title',ev.title,'start_time',ev.start_time,'location',ev.location_or_platform);
 END $$;
 
-REVOKE EXECUTE ON FUNCTION public.settle_payment, public.register_ticket, public.handle_new_user_profile FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.settle_payment, public.register_ticket TO service_role;
+-- Réservation d'un créneau sous verrou : deux demandes simultanées ne peuvent pas obtenir la même heure.
+-- Une demande « sur devis » bloque le créneau jusqu'à son annulation ; une demande payante, 60 minutes sans paiement.
+CREATE FUNCTION public.busy_slots(p_department TEXT, p_from TIMESTAMPTZ, p_to TIMESTAMPTZ) RETURNS SETOF TIMESTAMPTZ
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+  SELECT scheduled_at FROM public.consultations_bookings
+  WHERE department = p_department AND scheduled_at >= p_from AND scheduled_at < p_to AND booking_status <> 'cancelled'
+    AND (booking_status <> 'pending' OR amount = 0 OR created_at > now() - interval '60 minutes');
+$$;
+CREATE FUNCTION public.book_slot(p_ref TEXT, p_user UUID, p_name TEXT, p_email TEXT, p_phone TEXT, p_department TEXT, p_mode TEXT, p_at TIMESTAMPTZ, p_notes TEXT)
+RETURNS JSONB LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE rate public.booking_rates; bid UUID;
+BEGIN
+  SELECT * INTO rate FROM public.booking_rates WHERE department = p_department FOR UPDATE;
+  IF NOT FOUND THEN RETURN jsonb_build_object('error','department'); END IF;
+  IF EXISTS (SELECT 1 FROM public.busy_slots(p_department, p_at, p_at + interval '1 second')) THEN RETURN jsonb_build_object('error','taken'); END IF;
+  -- Un même email ne peut pas remplir l'agenda.
+  IF (SELECT count(*) FROM public.consultations_bookings WHERE lower(client_email) = lower(p_email) AND booking_status = 'pending'
+      AND scheduled_at > now() AND (amount = 0 OR created_at > now() - interval '60 minutes')) >= 3 THEN RETURN jsonb_build_object('error','limit'); END IF;
+  INSERT INTO public.consultations_bookings (reference_code, client_id, client_name, client_email, client_phone, department, meeting_mode, scheduled_at, duration_minutes, amount, notes)
+  VALUES (p_ref, p_user, p_name, p_email, p_phone, p_department, p_mode, p_at, rate.duration_minutes, rate.amount_xaf, p_notes) RETURNING id INTO bid;
+  RETURN jsonb_build_object('id',bid,'reference_code',p_ref,'amount',rate.amount_xaf,'currency','XAF');
+END $$;
+
+REVOKE EXECUTE ON FUNCTION public.settle_payment, public.register_ticket, public.book_slot, public.busy_slots, public.handle_new_user_profile FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.settle_payment, public.register_ticket, public.book_slot, public.busy_slots TO service_role;
+GRANT EXECUTE ON FUNCTION public.is_staff TO anon, authenticated, service_role;
+
+-- Droits explicites : les projets Supabase récents n'ouvrent plus les nouvelles tables à l'API.
+-- La RLS ci-dessous décide ensuite, ligne par ligne.
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO authenticated;
+GRANT INSERT, UPDATE ON public.consultations_bookings, public.invoices, public.products, public.academy_courses, public.media_vault,
+  public.live_seminars_events, public.event_tickets, public.booking_rates, public.site_messages, public.orders TO authenticated;
+GRANT SELECT ON public.booking_rates, public.academy_courses, public.media_vault, public.enrollments, public.profiles TO anon;
 
 -- ───────────── 4. SÉCURITÉ (RLS sur toutes les tables) ─────────────
 DO $$ DECLARE t TEXT; BEGIN

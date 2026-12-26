@@ -54,12 +54,13 @@ export const POST = handler(async (req: NextRequest) => {
   const d = await due(String(b.source_type), source_id, b.amount);
   const momo = provider !== 'stripe_card';
   const phone = String(b.customer_phone ?? '').replace(/[^\d+]/g, '');
+  // Sans secret de webhook, un paiement encaissé ne serait jamais validé : on refuse de le lancer.
   if (momo) {
     if (d.currency !== 'XAF') fail(400, 'Le Mobile Money n’accepte que les montants en XAF.');
     if (d.amount % 5) fail(400, 'Le Mobile Money exige un montant multiple de 5 XAF. Choisissez la carte ou ajustez le montant.');
     if (phone.length < 9) fail(400, 'Numéro Mobile Money obligatoire.');
-    if (!process.env.CINETPAY_API_KEY || !process.env.CINETPAY_SITE_ID) fail(503, 'Le paiement Mobile Money n’est pas encore activé.');
-  } else if (!process.env.STRIPE_SECRET_KEY) fail(503, 'Le paiement par carte n’est pas encore activé.');
+    if (!process.env.CINETPAY_API_KEY || !process.env.CINETPAY_SITE_ID || !process.env.CINETPAY_SECRET_KEY) fail(503, 'Le paiement Mobile Money n’est pas encore activé.');
+  } else if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET) fail(503, 'Le paiement par carte n’est pas encore activé.');
 
   const db = admin(), ref = code('LFD', 12), app = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
   check(await db.from('payment_transactions').insert({ transaction_ref: ref, user_id: d.user_id, source_type: b.source_type, source_id, provider, amount: d.amount, currency: d.currency }));

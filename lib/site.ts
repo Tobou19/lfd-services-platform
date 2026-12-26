@@ -9,9 +9,10 @@ const env = {
 };
 export const site = {
   name: '(LFD)-Services',
-  url: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+  url: process.env.NEXT_PUBLIC_APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000'),
   baseline: l('Centre de santé naturelle', 'Natural health centre'),
   email: env.email || '', whatsapp: env.whatsapp || '',
+  phones: (process.env.NEXT_PUBLIC_PHONES || '').split(',').map((p) => p.trim()).filter(Boolean),
   address: env.address || 'Yaoundé · Bafoussam, Cameroun',
   socials: [
     ['Facebook', process.env.NEXT_PUBLIC_FACEBOOK_URL], ['Instagram', process.env.NEXT_PUBLIC_INSTAGRAM_URL],
@@ -107,7 +108,7 @@ export const services = [
 export const figures = [
   { n: 3, label: l('pays : Cameroun, Nigeria, Gabon', 'countries: Cameroon, Nigeria, Gabon') },
   { n: 8, label: l('services de santé naturelle', 'natural health services') },
-  { n: 4, label: l('portails de services en ligne', 'online service portals') },
+  { n: 4, label: l('services en ligne', 'online services') },
   { n: 3, label: l('devises acceptées : XAF, USD, EUR', 'accepted currencies: XAF, USD, EUR') },
   { n: 3, label: l('moyens de paiement : MTN MoMo, Orange Money, carte', 'payment methods: MTN MoMo, Orange Money, card') },
   { n: 5, label: l('niveaux de formation', 'training levels') },

@@ -6,14 +6,15 @@ import { money } from '@/lib/money';
 import { useSite } from './Providers';
 type S = { status: string; amount: number; currency: string; source_type: string; downloads: { id: string; title: string }[] };
 export function PaymentStatus({ refCode }: { refCode: string }) {
-  const { t, lang } = useSite(), [s, setS] = useState<S | null>(null), [missing, setMissing] = useState(!refCode), [tries, setTries] = useState(0);
+  const { t, lang, clearCart } = useSite(), [s, setS] = useState<S | null>(null), [missing, setMissing] = useState(!refCode), [tries, setTries] = useState(0);
   const load = useCallback(async () => {
     try { const r = await fetch(`/api/payments/status?ref=${encodeURIComponent(refCode)}`, { cache: 'no-store' }); if (r.status === 404) return setMissing(true); if (r.ok) setS(await r.json()); } catch { /* réseau : nouvel essai au prochain tour */ }
     setTries((n) => n + 1);
   }, [refCode]);
   const waiting = !missing && (!s || s.status === 'initiated'), slow = tries >= 40;
   useEffect(() => { if (!waiting || slow) return; const id = setTimeout(load, tries ? 3000 : 0); return () => clearTimeout(id); }, [waiting, slow, tries, load]);
-  const ok = s?.status === 'succeeded';
+  const ok = s?.status === 'succeeded', orderPaid = ok && s.source_type === 'order';
+  useEffect(() => { if (orderPaid) clearCart(); /* une seule fois, au passage à payé */ }, [orderPaid]);
   return <div className="card space-y-6 p-8 text-center md:p-14" aria-live="polite">
     {waiting ? <Loader2 size={56} className={`mx-auto text-accent ${slow ? '' : 'animate-spin'}`} /> : ok ? <CheckCircle2 size={56} className="mx-auto text-accent" /> : <XCircle size={56} className="mx-auto text-danger" />}
     <h1 className="text-[36px]">{missing ? t('Transaction introuvable', 'Transaction not found') : waiting ? t('Vérification du paiement', 'Checking your payment') : ok ? t('Paiement confirmé', 'Payment confirmed') : s?.status === 'refunded' ? t('Paiement remboursé', 'Payment refunded') : t('Paiement non abouti', 'Payment unsuccessful')}</h1>
