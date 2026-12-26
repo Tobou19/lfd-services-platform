@@ -1,4 +1,4 @@
-// Photos de Burst (Shopify), usage commercial gratuit : https://burst.shopify.com/licenses/shopify-some-rights-reserved
+// Fichiers « lfd-… » : images fournies par (LFD)-Services. Les autres : photos de Burst (Shopify), usage commercial gratuit : https://burst.shopify.com/licenses/shopify-some-rights-reserved
 // Pour utiliser une photo de LFD : déposez le .jpg dans public/images et changez `file` et `alt` ici.
 import { l } from './i18n';
 export const photos = {
@@ -20,9 +20,24 @@ export const photos = {
   gingembre: { file: 'ginger-ground-and-raw-root', alt: l('Gingembre en racine et en poudre', 'Ginger root and powder') },
   equipe: { file: 'team-working-together-with-laptops', alt: l('Équipe travaillant sur ordinateur', 'Team working on laptops') },
   fruits: { file: 'banana-berry-bowl', alt: l('Bol de banane et de fruits rouges', 'Banana and berry bowl') },
+  famille: { file: 'lfd-consultation-famille', alt: l('Famille reçue en consultation', 'Family at a consultation') },
+  conference: { file: 'lfd-conference-salle', alt: l('Public assis face à un conférencier', 'Audience seated in front of a speaker') },
+  casques: { file: 'lfd-seminaire-casques', alt: l('Participants équipés de casques pendant un séminaire', 'Attendees wearing headsets during a seminar') },
+  jus: { file: 'lfd-jus-carotte', alt: l('Verre de jus de carotte et carottes fraîches', 'Glass of carrot juice and fresh carrots') },
+  jusVerre: { file: 'lfd-jus-carotte-verre', alt: l('Jus de carotte avec une paille', 'Carrot juice with a straw') },
+  legumes: { file: 'lfd-legumes-fruits', alt: l('Assortiment de légumes et de fruits frais', 'Assortment of fresh vegetables and fruit') },
+  plantes: { file: 'lfd-mains-plantes', alt: l('Mains tenant des plantes', 'Hands holding plants') },
+  bandeau: { file: 'lfd-bandeau-plantes', alt: l('Plantes', 'Plants') },
 };
+/** Vos produits en images, affichés sous la boutique. Complétez `title` pour ajouter une légende. */
+export const productPhotos: { file: string; title?: ReturnType<typeof l> }[] = [
+  { file: 'lfd-produit-beurre-cacao', title: l('Beurre de cacao pressé à froid, 250 g', 'Cold-pressed cacao butter, 250 g') },
+  { file: 'lfd-produit-soin-capillaire', title: l('Soin capillaire, 500 g', 'Hair care, 500 g') },
+  { file: 'lfd-produit-soin-buccal', title: l('Soin buccal', 'Buccal care') },
+  ...['1', '2', '3', '4', '5', '6', '7', '8'].map((n) => ({ file: `lfd-produit-${n}` })),
+];
 export type PhotoKey = keyof typeof photos;
 /** Une photo par service, dans l'ordre de `services` (lib/site.ts). */
-export const servicePhotos: PhotoKey[] = ['tisane', 'bouquet', 'salade', 'mains', 'menthe', 'mer', 'gingembre', 'equipe'];
-export const eventPhotos: PhotoKey[] = ['mer', 'arbre', 'meditation', 'rosee', 'tisane', 'infusions'];
+export const servicePhotos: PhotoKey[] = ['famille', 'plantes', 'jus', 'mains', 'menthe', 'conference', 'gingembre', 'equipe'];
+export const eventPhotos: PhotoKey[] = ['conference', 'casques', 'mer', 'arbre', 'jusVerre', 'tisane'];
 export const coursePhotos: PhotoKey[] = ['basilic', 'menthe', 'bouquet', 'gingembre', 'huile'];

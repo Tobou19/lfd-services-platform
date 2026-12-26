@@ -24,6 +24,7 @@ Sans clés, la vitrine s'affiche et les portails indiquent qu'ils sont indisponi
 | Factures, événements, médias, produits, cours, tarifs, demandes | `/admin` |
 | Couleurs et polices | `app/globals.css` |
 | Photos et logo | `lib/photos.ts`, `public/images` |
+| Galerie « Nos produits en images » (légendes) | `productPhotos` dans `lib/photos.ts` |
 
 ## Correspondance avec le site modèle
 
