@@ -1,0 +1,19 @@
+'use client';
+import Link from 'next/link';
+import { money, productPrice } from '@/lib/money';
+import { categories } from '@/lib/site';
+import { Art } from './Art';
+import { useSite, type Product } from './Providers';
+export function Cover({ p, n = 0 }: { p: Product; n?: number }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return p.cover_image_url ? <img src={p.cover_image_url} alt="" loading="lazy" className="aspect-square w-full object-cover" /> : <Art n={n} className="aspect-square w-full" />;
+}
+export function AddToCart({ p }: { p: Product }) {
+  const { t, cart, setQty, setCartOpen } = useSite(), q = cart.find((l) => l.product.id === p.id)?.quantity ?? 0, out = !p.is_digital && p.stock_quantity < 1;
+  return <button className="btn w-full" disabled={out} onClick={() => { setQty(p, q + 1); setCartOpen(true); }}>{out ? t('Rupture de stock', 'Out of stock') : t('Ajouter au panier', 'Add to cart')}</button>;
+}
+export const Price = ({ p }: { p: Product }) => { const { currency, lang } = useSite(); return <p className="font-head text-2xl font-semibold text-accent">{money(productPrice(p, currency), currency, lang)}</p>; };
+export function ProductCard({ p, n }: { p: Product; n: number }) {
+  const { tr } = useSite();
+  return <article className="card flex flex-col"><Link href={`/boutique/${p.slug}`} tabIndex={-1} aria-hidden><Cover p={p} n={n} /></Link><div className="flex flex-1 flex-col gap-3 p-6"><span className="kick !mb-0">{tr(categories[p.category])}</span><h3 className="flex-1 text-2xl"><Link href={`/boutique/${p.slug}`} className="hover:text-accent">{p.title}</Link></h3><Price p={p} /><AddToCart p={p} /></div></article>;
+}
