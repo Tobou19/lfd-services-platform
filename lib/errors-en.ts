@@ -28,6 +28,7 @@ const EN: Record<string, string> = {
   'Créneau invalide.': 'Invalid time slot.',
   'Vous avez déjà trois demandes en attente. Notre équipe va vous répondre.': 'You already have three pending requests. Our team will reply to you.',
   'Un billet a déjà été émis pour cet email.': 'A ticket has already been issued for this email.',
+  'Nom invalide.': 'Invalid name.',
   'Quantité invalide.': 'Invalid quantity.',
   'Requête invalide.': 'Invalid request.',
   'Connexion requise.': 'Please sign in.',

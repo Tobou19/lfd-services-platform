@@ -1,5 +1,5 @@
 import { after, NextRequest, NextResponse } from 'next/server';
-import { check, code, email, fail, handler, text } from '@/lib/api';
+import { check, code, email, fail, handler, text, personName } from '@/lib/api';
 import { sendBookingRequestEmail } from '@/lib/email/sendBookingRequestEmail';
 import { getLang } from '@/lib/lang-server';
 import { departments } from '@/lib/site';
@@ -23,7 +23,7 @@ export const POST = handler(async (req: NextRequest) => {
   if (!isDay(b.date) || !/^(09|1[0-7]):00$/.test(b.time)) fail(400, 'Créneau invalide.');
   const at = new Date(`${b.date}T${b.time}:00+01:00`);
   if (Number.isNaN(+at) || +at < Date.now() || +at > Date.now() + 366 * 864e5 || at.getUTCDay() === 0) fail(400, 'Ce créneau n’est pas disponible.');
-  const name = text(b.name, 'nom'), to = email(b.email);
+  const name = personName(b.name), to = email(b.email);
   const r = check(await admin().rpc('book_slot', { p_ref: code('RDV-LFD', 4), p_user: (await currentUser())?.id ?? null, p_name: name, p_email: to, p_phone: text(b.phone, 'téléphone', 30), p_department: department, p_mode: b.meeting_mode, p_at: at.toISOString(), p_notes: text(b.notes, 'notes', 2000, false) || null }));
   if (r.error) fail(409, r.error === 'limit' ? 'Vous avez déjà trois demandes en attente. Notre équipe va vous répondre.' : 'Ce créneau vient d’être pris. Choisissez-en un autre.');
   // Séance payante : l'email de confirmation part après le paiement.

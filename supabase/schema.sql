@@ -367,11 +367,13 @@ CREATE POLICY "Public catalogue" ON public.products FOR SELECT USING (is_active)
 CREATE POLICY "Public courses" ON public.academy_courses FOR SELECT USING (is_published);
 CREATE POLICY "Public events" ON public.live_seminars_events FOR SELECT USING (true);
 CREATE POLICY "Public rates" ON public.booking_rates FOR SELECT USING (true);
+-- « vip_member » reste réservé aux VIP, même quand le média est rattaché à un cours suivi.
 CREATE POLICY "Protected media access" ON public.media_vault FOR SELECT USING (
   access_level = 'free'
-  OR EXISTS (SELECT 1 FROM public.enrollments e WHERE e.user_id = (SELECT auth.uid()) AND e.course_id = media_vault.course_id)
-  OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid())
-             AND (p.role IN ('vip_member','staff','admin') OR (p.role = 'student' AND media_vault.course_id IS NULL AND media_vault.access_level = 'student')))
+  OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.role IN ('vip_member','staff','admin'))
+  OR (access_level = 'student' AND (
+    EXISTS (SELECT 1 FROM public.enrollments e WHERE e.user_id = (SELECT auth.uid()) AND e.course_id = media_vault.course_id)
+    OR (course_id IS NULL AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.role = 'student'))))
 );
 
 -- Colonnes sensibles masquées même quand la ligne est publique (fichier numérique, lien de la salle live).

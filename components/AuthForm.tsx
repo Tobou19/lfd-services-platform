@@ -3,11 +3,12 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { CURRENCIES } from '@/lib/money';
 import { browserDb } from '@/lib/supabase/browser';
+import { safePath } from '@/lib/safe-path.mjs';
 import { Alert, Field, Submit, useSubmit } from './forms';
 import { useSite } from './Providers';
 export function AuthForm({ signup, redirect }: { signup?: boolean; redirect?: string }) {
   const { t, currency } = useSite(), { busy, error, run } = useSubmit(), [sent, setSent] = useState(false);
-  const target = redirect && /^\/(?![/\\])/.test(redirect) ? redirect : ''; // chemin interne uniquement
+  const target = safePath(redirect);
   const submit = (e: React.FormEvent<HTMLFormElement>) => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>; run(async () => {
     if (!process.env.NEXT_PUBLIC_SUPABASE_URL) throw new Error(t('La connexion est momentanément indisponible.', 'Sign-in is temporarily unavailable.'));
     const db = browserDb();

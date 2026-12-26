@@ -24,6 +24,12 @@ export const text = (v: unknown, label: string, max = 200, required = true) => {
   if (s.length > max) fail(400, `Champ trop long : ${label}.`);
   return s;
 };
+/** Nom repris dans nos emails : pas de lien, pour ne pas servir à envoyer de l'hameçonnage à un tiers. */
+export const personName = (v: unknown) => {
+  const s = text(v, 'nom', 80);
+  if (/:\/\/|www\.|[\r\n]|[\p{L}\d-]\.\p{L}{2,}(\/|\s|$)/iu.test(s)) fail(400, 'Nom invalide.');
+  return s;
+};
 export const email = (v: unknown) => {
   const s = text(v, 'email', 254).toLowerCase();
   if (!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(s)) fail(400, 'Adresse email invalide.');
