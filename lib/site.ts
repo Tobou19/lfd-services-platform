@@ -106,7 +106,8 @@ export const services = [
 
 /** Chiffres vérifiables tirés de la plateforme. Ajoutez vos résultats réels (bénéficiaires accompagnés, années d’activité…) quand ils sont confirmés. */
 export const figures = [
-  { n: 3, label: l('pays : Cameroun, Nigeria, Gabon', 'countries: Cameroon, Nigeria, Gabon') },
+  { n: 54, label: l('pays d’Afrique visés par notre mission', 'African countries our mission aims to reach') },
+  { n: 3, label: l('pays où nous agissons : Cameroun, Nigeria, Gabon', 'countries where we work: Cameroon, Nigeria, Gabon') },
   { n: 8, label: l('services de santé naturelle', 'natural health services') },
   { n: 4, label: l('services en ligne', 'online services') },
   { n: 3, label: l('devises acceptées : XAF, USD, EUR', 'accepted currencies: XAF, USD, EUR') },
@@ -120,7 +121,8 @@ export const brands = ['ABA SHOP', 'ABA MALL', 'MTN MoMo', 'Orange Money', 'Stri
 
 export const about = {
   'la-mission': { title: l('La mission', 'The Mission'), paragraphs: [mission.text,
-    l('Nos centres de Yaoundé et de Bafoussam accueillent les bénéficiaires, et notre action s’étend au reste du Cameroun, au Nigeria et au Gabon.', 'Our centres in Yaoundé and Bafoussam welcome visitors, and our work extends to the rest of Cameroon, Nigeria and Gabon.')] },
+    l('Nos centres de Yaoundé et de Bafoussam accueillent les bénéficiaires, et notre action s’étend au reste du Cameroun, au Nigeria et au Gabon.', 'Our centres in Yaoundé and Bafoussam welcome visitors, and our work extends to the rest of Cameroon, Nigeria and Gabon.'),
+    l('Notre mission vise les 54 pays d’Afrique : rendre la santé naturelle accessible sur tout le continent, un pays après l’autre.', 'Our mission aims to reach all 54 African countries: making natural health accessible across the continent, one country at a time.')] },
   'notre-travail': { title: l('Notre travail', 'The Work'), paragraphs: [
     l('Tout commence par un échange : votre situation, vos habitudes, vos attentes. Nous vous proposons ensuite un accompagnement et nous vous expliquons chaque étape.', 'Everything starts with a conversation: your situation, habits and expectations. We then suggest a form of support and explain every step.'),
     l('Notre accompagnement complète le suivi médical et ne le remplace pas. Nous ne posons pas de diagnostic et nous ne demandons jamais d’arrêter un traitement prescrit.', 'Our support complements medical care and does not replace it. We do not make diagnoses and never ask anyone to stop a prescribed treatment.')] },
