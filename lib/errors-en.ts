@@ -42,6 +42,17 @@ const EN: Record<string, string> = {
   'Commande introuvable ou déjà réglée.': 'Order not found or already paid.',
   'Réservation introuvable ou sans paiement attendu.': 'Booking not found or no payment due.',
   'Transaction introuvable.': 'Transaction not found.',
+  'Vous avez déjà trois commandes en attente. Réessayez dans une heure.': 'You already have three pending orders. Try again in an hour.',
+  'Commande expirée. Validez de nouveau votre panier.': 'Your order has expired. Please check out your cart again.',
+  'Devise invalide.': 'Invalid currency.',
+  'Identifiant invalide.': 'Invalid identifier.',
+  'Moyen de paiement non pris en charge.': 'Unsupported payment method.',
+  'Type de paiement inconnu.': 'Unknown payment type.',
+  'Formulaire inconnu.': 'Unknown form.',
+};
+/** Libellés passés à text() dans les routes de l'API. */
+const FIELDS: Record<string, string> = {
+  nom: 'name', 'téléphone': 'phone', 'adresse de livraison': 'delivery address', 'numéro de facture': 'invoice number', entreprise: 'company', objet: 'subject',
 };
 export const localError = (m: string, lang: string) =>
-  lang === 'en' ? EN[m] ?? m.replace(/^Champ obligatoire : /, 'Required field: ').replace(/^Champ trop long : /, 'Field too long: ').replace(/^Stock insuffisant : /, 'Insufficient stock: ') : m;
+  lang === 'en' ? EN[m] ?? m.replace(/^Champ (obligatoire|trop long) : (.+)\.$/, (_, kind: string, name: string) => `${kind === 'obligatoire' ? 'Required field' : 'Field too long'}: ${FIELDS[name] ?? name}.`).replace(/^Stock insuffisant : /, 'Insufficient stock: ') : m;

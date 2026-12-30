@@ -87,7 +87,7 @@ export function Header() {
           <span>(LFD)<span className="text-accent">-Services</span></span>
         </Link>
         <div className="hidden sm:block">{money}</div>
-        <button onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className={button + ' text-base font-semibold'} aria-label={t('Switch to English', 'Passer en français')}>{lang === 'fr' ? 'EN' : 'FR'}</button>
+        <button onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className={button + ' text-base font-semibold'} lang={lang === 'fr' ? 'en' : 'fr'} aria-label={t('Switch to English', 'Passer en français')}>{lang === 'fr' ? 'EN' : 'FR'}</button>
         <button onClick={() => setCartOpen(true)} className={button + ' relative'} aria-label={`${t('Ouvrir le panier', 'Open cart')} (${count})`}>
           <ShoppingBag size={21} />{count > 0 && <span className="absolute right-0 top-0 min-w-5 rounded-full bg-leaf px-1 text-xs leading-5 text-white">{count > 99 ? '99+' : count}</span>}
         </button>

@@ -9,5 +9,5 @@ export async function Photo({ k, className = '', priority, sizes = '(min-width: 
 }
 /** Bandeau photo plein cadre avec voile vert : texte blanc toujours lisible. */
 export function Backdrop({ k }: { k: PhotoKey }) {
-  return <><Image src={`/images/${photos[k].file}.jpg`} alt="" fill priority sizes="100vw" className="hero-pic object-cover" /><span className="absolute inset-0 bg-forest/85 md:bg-transparent md:bg-linear-to-r md:from-forest md:from-25% md:via-forest/85 md:via-60% md:to-forest/25" aria-hidden /></>;
+  return <><Image src={`/images/${photos[k].file}.jpg`} alt="" fill priority fetchPriority="high" sizes="100vw" className="hero-pic object-cover" /><span className="absolute inset-0 bg-forest/85 md:bg-transparent md:bg-linear-to-r md:from-forest md:from-25% md:via-forest/85 md:via-60% md:to-forest/25" aria-hidden /></>;
 }

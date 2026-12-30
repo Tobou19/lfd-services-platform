@@ -67,3 +67,7 @@ Avec Node 22 et le fichier de verrouillage du dépôt, exécuter npm ci, npm tes
 - Les indications de trajet reprennent les fiches bilingues de Yaoundé et Bafoussam. Les horaires spécifiques à certaines démarches ne sont pas présentés comme horaires généraux. La configuration WhatsApp du site reste prioritaire sur le numéro du communiqué public.
 - Les deux extraits muets de 18 secondes proviennent des visites APS10 en français et en anglais du projet ABA Mega Center 2. Ils sont identifiés comme simulations. Affiches extraites de chaque vidéo. Aucun fichier Office, inventaire privé ni dossier individuel inclus.
 - Les 24 tests Node couvrent notamment la présence des images, les liens du menu, les vidéos et les sections historiques.
+
+## Reprise du 30 décembre 2026
+
+Commande atomique et retenue de stock préparées dans supabase/order-reservation.sql, non appliquées à la base LFD. Les corrections de cette reprise n’ont été ni compilées ni testées. Détail, couverture et risques restants dans REPRISE-CLAUDE.md.

@@ -5,14 +5,14 @@ import { money, productPrice } from '@/lib/money';
 import { categories } from '@/lib/site';
 import { Art } from './Art';
 import { useSite, type Product } from './Providers';
-export function Cover({ p, n = 0 }: { p: Product; n?: number }) {
+export function Cover({ p, n = 0, eager }: { p: Product; n?: number; eager?: boolean }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return p.cover_image_url ? <img src={p.cover_image_url} alt="" loading="lazy" className="aspect-square w-full object-cover" /> : <Art n={n} className="aspect-square w-full" />;
+  return p.cover_image_url ? <img src={p.cover_image_url} alt="" loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} className="aspect-square w-full object-cover" /> : <Art n={n} className="aspect-square w-full" />;
 }
 export function AddToCart({ p }: { p: Product }) {
   const { t, cart, setQty, setCartOpen } = useSite(), q = cart.find((l) => l.product.id === p.id)?.quantity ?? 0, out = !p.is_digital && p.stock_quantity < 1;
   const full = (!q && cart.length >= MAX_LINES) || q >= MAX_QUANTITY || (!p.is_digital && q >= p.stock_quantity);
-  return <button className="btn w-full" disabled={out} onClick={() => { if (!full) setQty(p, q + 1); setCartOpen(true); }}>{out ? t('Rupture de stock', 'Out of stock') : full ? t('Voir le panier', 'View cart') : t('Ajouter au panier', 'Add to cart')}</button>;
+  return <button className="btn w-full" disabled={out} onClick={() => { if (!full) setQty(p, q + 1); setCartOpen(true); }}>{out ? t('Rupture de stock', 'Out of stock') : full ? t('Voir le panier', 'View cart') : t('Ajouter au panier', 'Add to cart')}<span className="sr-only"> : {p.title}</span></button>;
 }
 export const Price = ({ p }: { p: Product }) => { const { currency, lang } = useSite(); return <p className="font-head text-2xl font-semibold text-accent">{money(productPrice(p, currency), currency, lang)}</p>; };
 export function ProductCard({ p, n }: { p: Product; n: number }) {

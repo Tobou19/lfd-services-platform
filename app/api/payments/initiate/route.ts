@@ -5,8 +5,8 @@ import { toStripeUnits } from '@/lib/webhook-verify';
 
 const RETURN: Record<string, string> = { invoice: '/payer-facture', order: '/boutique', booking: '/reservation', course: '/academie', event_ticket: '/seminaires' };
 
-/** Place retenue 60 min : paiement à lancer sous 25 min, session Stripe limitée à 31 min, donc pas de double vente. */
-const expired = (created: string) => Date.now() - +new Date(created) > 25 * 60e3 && fail(409, 'Réservation expirée. Recommencez pour obtenir une nouvelle place.');
+/** Place ou stock retenu 60 min : paiement à lancer sous 25 min, session Stripe limitée à 31 min, donc pas de double vente. */
+const expired = (created: string, message = 'Réservation expirée. Recommencez pour obtenir une nouvelle place.') => Date.now() - +new Date(created) > 25 * 60e3 && fail(409, message);
 
 /** Le montant est toujours recalculé depuis la base : celui du navigateur ne sert que pour un acompte de facture. */
 async function due(type: string, id: string, partial: unknown) {
@@ -14,14 +14,16 @@ async function due(type: string, id: string, partial: unknown) {
   if (type === 'invoice') {
     const { data: i } = await db.from('invoices').select('*').eq('id', id).single();
     if (!i) return fail(404, 'Facture introuvable.');
-    const balance = Number(i.total_amount) - Number(i.amount_paid);
+    // Arrondi au centime : 1,20 - 1,00 donne sinon 0,19999999999999996 et le solde exact est refusé.
+    const balance = Math.round((Number(i.total_amount) - Number(i.amount_paid)) * 100) / 100;
     if (['paid', 'cancelled'].includes(i.status) || balance <= 0) fail(409, 'Cette facture n’a plus de solde à régler.');
-    const amount = partial == null || partial === '' ? balance : Number(partial);
-    if (!(amount > 0) || amount > balance || (i.currency === 'XAF' && !Number.isInteger(amount))) fail(400, 'Montant invalide.');
-    return { amount: Math.round(amount * 100) / 100, currency: i.currency as string, email: i.client_email as string, user_id: i.client_id as string | null };
+    const asked = partial == null || partial === '' ? balance : Number(partial), amount = Math.round(asked * 100) / 100;
+    if (!(amount > 0) || amount > balance || (i.currency === 'XAF' && !Number.isInteger(asked))) fail(400, 'Montant invalide.');
+    return { amount, currency: i.currency as string, email: i.client_email as string, user_id: i.client_id as string | null };
   }
   if (type === 'order') {
     const { data: o } = await db.from('orders').select('*').eq('id', id).eq('status', 'pending').single();
+    if (o) expired(o.created_at, 'Commande expirée. Validez de nouveau votre panier.');
     return o ? { amount: Number(o.total_amount), currency: o.currency as string, email: o.customer_email as string, user_id: o.user_id as string | null } : fail(409, 'Commande introuvable ou déjà réglée.');
   }
   if (type === 'booking') {

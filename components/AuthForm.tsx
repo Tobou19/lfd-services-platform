@@ -23,7 +23,7 @@ export function AuthForm({ signup, redirect }: { signup?: boolean; redirect?: st
     const { data: p } = await db.from('profiles').select('role').eq('id', data.user.id).single();
     location.assign(target || (['admin', 'staff'].includes(p?.role) ? '/admin' : '/espace-membre'));
   }); };
-  if (sent) return <Alert ok>{t('Compte créé. Ouvrez le lien envoyé par email pour l’activer.', 'Account created. Open the link we emailed you to activate it.')}</Alert>;
+  if (sent) return <Alert ok focus>{t('Compte créé. Ouvrez le lien envoyé par email pour l’activer.', 'Account created. Open the link we emailed you to activate it.')}</Alert>;
   const q = target ? `?redirect=${encodeURIComponent(target)}` : '';
   return <form className="space-y-5" onSubmit={submit}>
     {signup && <><Field label={t('Nom complet', 'Full name')} name="full_name" required maxLength={200} autoComplete="name" /><Field label={t('Téléphone', 'Phone')} name="phone" type="tel" maxLength={30} autoComplete="tel" /></>}

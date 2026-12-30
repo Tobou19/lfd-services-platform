@@ -32,16 +32,17 @@ export async function HowWeHelp() {
 export async function ServicesGrid() {
   const { tr } = await getT();
   return <div className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">{services.map((s, i) => (
-    <article key={i} className="group"><Photo k={servicePhotos[i]} decorative sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="mb-6 aspect-[4/3] w-full" /><p className="font-head text-[44px] font-semibold leading-none text-accent">{nn(i)}</p><h3 className="mt-4 text-2xl"><Link href={s.href} className="hover:text-accent">{tr(s.title)}</Link></h3><p className="mt-3">{tr(s.text)}</p>{s.href.includes("pole=alimentation_vivante") && <Link className="mt-2 inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-4" href="/menu-vivant">{tr({fr:"Voir le menu vivant",en:"View the living food menu"})} ↗</Link>}</article>))}</div>;
+    <article key={i} className="group"><Photo k={servicePhotos[i]} decorative sizes="(min-width: 1220px) 305px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="mb-6 aspect-[4/3] w-full" /><p className="font-head text-[44px] font-semibold leading-none text-accent">{nn(i)}</p><h3 className="mt-4 text-2xl"><Link href={s.href} className="hover:text-accent">{tr(s.title)}</Link></h3><p className="mt-3">{tr(s.text)}</p>{s.href.includes("pole=alimentation_vivante") && <Link className="mt-2 inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-4" href="/menu-vivant">{tr({fr:"Voir le menu vivant",en:"View the living food menu"})} ↗</Link>}</article>))}</div>;
 }
 export async function Figures() {
   const { t, tr } = await getT();
-  const row = (hidden?: boolean) => <ul aria-hidden={hidden || undefined} className="flex shrink-0 gap-5 pr-5 motion-reduce:flex-wrap">{figures.map((f, i) => <li key={i} className="flex h-56 w-56 shrink-0 flex-col justify-between rounded-2xl bg-white/10 p-6 text-strong"><span className="font-head text-[64px] font-semibold leading-none text-accent">{f.n}</span><span className="font-head text-[19px] leading-tight">{tr(f.label)}</span></li>)}</ul>;
+  const row = (hidden?: boolean) => <ul aria-hidden={hidden || undefined} className="flex shrink-0 gap-5 pr-5 max-md:w-full max-md:flex-wrap max-md:pr-0 motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:pr-0">{figures.map((f, i) => <li key={i} className="flex h-56 w-56 shrink-0 flex-col justify-between rounded-2xl max-md:h-auto max-md:w-full max-md:gap-4 bg-white/10 p-6 text-strong"><span className="font-head text-[64px] font-semibold leading-none text-accent">{f.n}</span><span className="font-head text-[19px] leading-tight">{tr(f.label)}</span></li>)}</ul>;
   return (
     <section className="deep bg-violet py-20 md:py-24"><div className="mx-auto grid max-w-[1220px] items-center gap-10 px-5 lg:grid-cols-[320px_minmax(0,1fr)]">
       <div><span className="font-head text-[15px] text-accent">{t('La plateforme', 'The platform')}</span><h2 className="mt-2 text-[36px] md:text-[42px]">{t('(LFD)-Services en chiffres', '(LFD)-Services in numbers')}</h2>
         <p className="mt-4">{t('Un seul endroit pour réserver, apprendre, participer et payer.', 'One place to book, learn, attend and pay.')}</p><Link href="/la-mission" className="btn-gold mt-7">{t('Le centre', 'About us')}</Link></div>
-      <div className="overflow-hidden"><div className="marquee flex">{row()}{row(true)}</div></div></div></section>
+      <div className="marquee-zone min-w-0"><label className="mb-3 inline-flex min-h-11 items-center gap-3 max-md:hidden motion-reduce:hidden"><input type="checkbox" className="size-5 accent-gold" />{t('Arrêter le défilement', 'Pause scrolling')}</label>
+        <div className="overflow-hidden"><div className="marquee flex">{row()}{row(true)}</div></div></div></div></section>
   );
 }
 export async function Brands() {

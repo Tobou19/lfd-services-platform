@@ -15,8 +15,10 @@ async function cinetpay(raw: string, token: string | null): Promise<Event | null
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ apikey: process.env.CINETPAY_API_KEY, site_id: process.env.CINETPAY_SITE_ID, transaction_id: ref }),
   });
-  const s = await r.json();
-  const st = s.data?.status;
+  // Réponse illisible ou sans état : ne pas acquitter, pour laisser la passerelle notifier de nouveau.
+  const s = await r.json().catch(() => null);
+  const st = s?.data?.status;
+  if (!st) fail(502, 'Vérification CinetPay indisponible');
   if (st !== 'ACCEPTED' && st !== 'REFUSED') return null;
   return { ref, status: st === 'ACCEPTED' ? 'succeeded' : 'failed', amount: Number(s.data.amount), currency: s.data.currency, payload: s };
 }
@@ -53,6 +55,8 @@ export const POST = handler(async (req: NextRequest) => {
     if (ev.status === 'failed') check(await db.from('payment_transactions').update({ status: 'failed', raw_webhook_payload: ev.payload }).eq('transaction_ref', ev.ref).eq('status', 'initiated'));
     return NextResponse.json({ received: true, status: ev.status });
   }
+  // NaN deviendrait NULL en JSON et contournerait la comparaison de montant en base.
+  if (!Number.isFinite(ev.amount) || !ev.currency) fail(502, 'Montant ou devise absents');
   const r = check(await db.rpc('settle_payment', { p_ref: ev.ref, p_amount: ev.amount, p_currency: ev.currency, p_payload: ev.payload }));
   if (r.result === 'duplicate') return NextResponse.json({ message: 'Transaction déjà traitée (idempotent)' });
   if (r.result === 'unknown') fail(404, 'Transaction inconnue');

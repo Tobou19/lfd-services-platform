@@ -34,7 +34,9 @@
 @keyframes slide { to { transform: translateX(-50%); } }
 @keyframes drift { from { transform: scale(1.12); } to { transform: scale(1); } }
 .marquee { width: max-content; animation: slide 48s linear infinite; }
-.marquee:hover, .marquee:focus-within { animation-play-state: paused; }
+.marquee:hover, .marquee:focus-within, .marquee-zone:has(input:checked) .marquee { animation-play-state: paused; }
+/* L'en-tête à deux niveaux ne doit pas masquer l'élément atteint au clavier. */
+@media (min-width: 1280px) { html { scroll-padding-top: 8.5rem; } }
 .hero-pic { animation: drift 9s ease-out both; }
 @supports (animation-timeline: view()) { .pic img { animation: drift linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; } }
 @media (prefers-reduced-motion: reduce) { .marquee { width: auto; flex-wrap: wrap; } .marquee > [aria-hidden] { display: none; } .marquee, .hero-pic, .pic img { animation: none; } * { transition: none !important; } }
