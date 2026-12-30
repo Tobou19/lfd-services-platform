@@ -10,7 +10,7 @@ export async function AfricaMap() {
       <div><Head kick={t('Notre horizon', 'Our horizon')} title={t('Une mission pour les 54 pays d’Afrique', 'A mission for all 54 African countries')} />
         <ul className="mt-8 space-y-4 text-lg">{key.map(([c, x]) => <li key={c} className="flex items-center gap-4"><span aria-hidden className={`h-5 w-5 shrink-0 rounded-full ${c}`} />{x}</li>)}</ul></div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/carte-afrique.svg" alt={t('Carte de l’Afrique : Cameroun, Nigeria et Gabon en or, les autres pays en vert', 'Map of Africa: Cameroon, Nigeria and Gabon in gold, the other countries in green')} width={800} height={820} loading="lazy" className="mx-auto h-auto w-full max-w-xl" />
+      <img src="/images/carte-afrique.svg" alt={t('Carte de l’Afrique : Cameroun, Nigeria et Gabon en or, les autres pays en vert', 'Map of Africa: Cameroon, Nigeria and Gabon in gold, the other countries in green')} width={800} height={820} loading="lazy" className="stand mx-auto h-auto w-full max-w-xl" />
     </div></section>
   );
 }

@@ -1,4 +1,4 @@
-﻿# LFD Services · Revue de la branche refonte-lfd
+# LFD Services · Revue de la branche refonte-lfd
 
 Périmètre local sous Node 22.24.0. B consigne les observations de conception et les contrôles défensifs. Aucun encaissement. Vérification SQL distante avec annulation des écritures de test. Les mesures commerciales restent à établir.
 
@@ -68,6 +68,33 @@ Avec Node 22 et le fichier de verrouillage du dépôt, exécuter npm ci, npm tes
 - Les deux extraits muets de 18 secondes proviennent des visites APS10 en français et en anglais du projet ABA Mega Center 2. Ils sont identifiés comme simulations. Affiches extraites de chaque vidéo. Aucun fichier Office, inventaire privé ni dossier individuel inclus.
 - Les 24 tests Node couvrent notamment la présence des images, les liens du menu, les vidéos et les sections historiques.
 
-## Reprise du 30 décembre 2026
+## Cycle du 30 décembre 2026 · attaque puis correctifs
 
-Commande atomique et retenue de stock préparées dans supabase/order-reservation.sql, non appliquées à la base LFD. Les corrections de cette reprise n’ont été ni compilées ni testées. Détail, couverture et risques restants dans REPRISE-CLAUDE.md.
+Ce cycle remplace plusieurs limites signalées plus haut. Migration `lfd_05_protections` (`supabase/protections.sql`) déjà appliquée au projet LFD : ne pas la rejouer.
+
+| Faille trouvée | Correctif |
+|---|---|
+| Deux clients pouvaient acheter la dernière unité | `place_order` : commande et lignes en une transaction, stock sous verrou et retenu une heure |
+| Une commande restait payable des mois plus tard à l'ancien prix | Paiement à lancer sous 25 minutes |
+| Deux onglets ouvraient deux paiements | `open_payment` : une seule page ouverte par achat, moyen et montant |
+| Aucune limite d'envoi sur les formulaires | 30 envois par 10 minutes et par visiteur (20 pour la recherche de facture), adresse IP hachée |
+| Journal modifiable, suppressions et billets absents | Journal en ajout seul, lignes chaînées par SHA-256, contrôle affiché dans la console |
+| Envois anonymes chassant les opérations du personnel | Vue filtrée sur les opérations utiles |
+| Aucune politique de sécurité du contenu | CSP avec jeton unique par page (`proxy.ts`) |
+| Copie cachée injectable par une adresse e-mail | Caractères `?`, `&` et `%` refusés |
+| Un seul chiffre sur huit entièrement visible sur mobile | Grille fixe, sans défilement automatique |
+
+Ajouts visuels : feuilles 3D en WebGL natif sur ordinateur (`components/Leaves3D.tsx`), apparitions, profondeur et carte redressée au défilement en CSS. Tout est coupé si le visiteur demande moins de mouvement. La 3D reste absente sur téléphone et en mode économie de données.
+
+Mesures locales de l'accueil : LCP 1,9 s et CLS inférieur à 0,001 sur mobile simulé (1,6 Mbit/s, 150 ms, processeur ralenti quatre fois), 345 Ko transférés. 60 images par seconde sur ordinateur avec un rendu logiciel. Ces chiffres n'incluent pas la latence de production.
+
+Limites restantes : un même client peut encore ouvrir deux paiements s'il change de moyen ou de montant ; un client qui passe deux commandes avec la même adresse n'est pas bloqué par sa propre réservation de stock ; un administrateur de la base peut désactiver les protections du journal, et la suppression des dernières lignes ne se voit qu'avec une copie externe. Les pages `/mentions-legales` et `/confidentialite` décrivent le fonctionnement réel du site mais doivent être complétées et validées par un professionnel. Les conditions de vente restent à rédiger.
+
+## Validation de la reprise Claude et intégration à la version 30a4b0d
+
+Les six agents ont terminé. Les agents documentaires ont inventorié les 144 ressources sans en lire le contenu. Aucun média supplémentaire n’a été publié à partir de cette analyse. Le code des agents a été adapté aux changements plus récents de la branche principale, notamment la limitation des requêtes, le paiement partagé entre onglets, la protection du journal, les pages légales et les effets du bandeau.
+
+- Sous Node 22, 49 tests réussis, vérification TypeScript et compilation de production avec Webpack. Contrôles Chrome locaux sur neuf pages, en français et en anglais, à 320, 375 et 1 440 pixels. Les essais incluent les menus, le titre du carrousel, la pause du défilement, les illustrations et la lecture vidéo.
+- Deux clients PostgreSQL ont demandé le dernier article sur une base temporaire. Après validation de la première transaction, la seconde a reçu un refus de stock.
+- Migration lfd_06_order_reservation, version 20261230204346, appliquée sur Supabase. La route de commande utilise lfd_reserve_order. La fonction place_order(jsonb,jsonb) existante reste en place. Le serveur réserve les quantités pendant 60 minutes, avec 25 minutes pour lancer le paiement. Vérification distante avec données fictives annulées après contrôle du montant, de la disponibilité et du règlement en double.
+- Les prestataires Stripe et CinetPay restent simulés. Les remboursements, les notifications tardives au-delà de la retenue et les parcours authentifiés avec des comptes de démonstration nécessitent encore des essais intégrés.

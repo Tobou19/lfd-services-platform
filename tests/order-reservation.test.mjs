@@ -11,7 +11,7 @@ import * as validation from '../lib/order-validation.mjs';
 // PGlite est mono-connexion : les verrous et la concurrence réelle entre clients ne sont pas testés ici.
 const file = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
-describe('place_order (PGlite)', () => {
+describe('lfd_reserve_order (PGlite)', () => {
   let db, n = 0;
   const rows = async (s, params) => (await db.query(s, params)).rows;
   const product = async ({ xaf = 1000, usd = 2, stock = 10, digital = false, active = true, title = 'Article' } = {}) => {
@@ -21,7 +21,7 @@ describe('place_order (PGlite)', () => {
   };
   const line = (product_id, quantity = 1) => ({ product_id, quantity });
   const place = async (items, { email = 'a@example.invalid', currency = 'XAF', name = 'Client', phone = '000', address = 'Douala', previous = null } = {}) =>
-    (await rows('select public.place_order($1,null,$2,$3,$4,$5,$6,$7::text::jsonb,$8) as r',
+    (await rows('select public.lfd_reserve_order($1,null,$2,$3,$4,$5,$6,$7::text::jsonb,$8) as r',
       ['CMD-' + ++n, name, email, phone, address, currency, JSON.stringify(items), previous]))[0].r;
   const age = (id, minutes) => db.query('update orders set created_at = now() - make_interval(mins => $2) where id = $1', [id, minutes]);
   const counts = async () => (await rows('select (select count(*)::int from orders) as orders, (select count(*)::int from order_items) as items'))[0];
@@ -39,7 +39,7 @@ describe('place_order (PGlite)', () => {
       create table storage.buckets(id text primary key,name text, public boolean);
       create table storage.objects(bucket_id text);
     `);
-    for (const name of ['schema.sql', 'admin-controls.sql', 'order-reservation.sql']) await db.exec(file('supabase/' + name));
+    for (const name of ['schema.sql', 'admin-controls.sql', 'protections.sql', 'order-reservation.sql']) await db.exec(file('supabase/' + name));
   });
   beforeEach(() => db.exec('reset role; delete from payment_transactions; delete from order_items; delete from orders; delete from products;'));
   after(() => db.close());
@@ -203,7 +203,7 @@ describe('place_order (PGlite)', () => {
     assert.equal((await rows('select customer_email from orders'))[0].customer_email, 'a@example.invalid');
   });
 
-  test('anon et authenticated ne peuvent pas exécuter place_order, service_role le peut', async () => {
+  test('anon et authenticated ne peuvent pas exécuter lfd_reserve_order, service_role le peut', async () => {
     const a = await product();
     for (const role of ['anon', 'authenticated']) {
       await db.exec('reset role; set role ' + role);
@@ -232,7 +232,7 @@ const api = load('lib/api.ts', {
 function orderRoute(result) {
   const calls = [];
   const { POST } = load('app/api/orders/route.ts', {
-    'next/server': { NextResponse: Response }, '@/lib/api': api, '@/lib/money': { isCurrency }, '@/lib/order-validation.mjs': validation,
+    'next/server': { NextResponse: Response }, '@/lib/api': { ...api, limit: async () => {} }, '@/lib/money': { isCurrency }, '@/lib/order-validation.mjs': validation,
     '@/lib/supabase/server': { admin: () => ({ rpc: async (name, args) => { calls.push(JSON.parse(JSON.stringify({ name, args }))); return result; } }), currentUser: async () => null },
   });
   const id = '00000000-0000-4000-8000-000000000001';
@@ -244,12 +244,12 @@ function orderRoute(result) {
   return { send, calls, id };
 }
 
-test('route : appel de place_order et forme de la réponse', async () => {
+test('route : appel de lfd_reserve_order et forme de la réponse', async () => {
   const order = { id: 'o1', reference_code: 'CMD-1', amount: 3000, currency: 'XAF' };
   const { send, calls, id } = orderRoute({ data: order, error: null });
   assert.deepEqual(await send(), { status: 200, body: order });
   const { name, args } = calls[0];
-  assert.equal(name, 'place_order');
+  assert.equal(name, 'lfd_reserve_order');
   assert.match(args.p_number, /^CMD-LFD-[0-9A-F]{8}$/);
   delete args.p_number;
   assert.deepEqual(args, { p_user: null, p_name: 'Client Test', p_email: 'a@example.invalid', p_phone: '000', p_address: 'Douala',
@@ -261,7 +261,7 @@ test('route : appel de place_order et forme de la réponse', async () => {
   assert.equal(calls.length, 2);
 });
 
-test('route : erreurs de place_order traduites', async () => {
+test('route : erreurs de lfd_reserve_order traduites', async () => {
   for (const [data, status, error] of [
     [{ error: 'unavailable' }, 409, 'Un article du panier n’est plus disponible.'],
     [{ error: 'stock', title: 'Tisane' }, 409, 'Stock insuffisant : Tisane.'],
@@ -277,7 +277,7 @@ test('route : erreurs de place_order traduites', async () => {
 test('paiement : commande de plus de 25 minutes refusée', async () => {
   const query = { select: () => query, eq: () => query, single: async () => ({ data: { total_amount: 100, currency: 'XAF', created_at: new Date(Date.now() - 26 * 60e3).toISOString() } }) };
   const { POST } = load('app/api/payments/initiate/route.ts', {
-    'next/server': { NextResponse: Response }, '@/lib/api': api, '@/lib/webhook-verify': { toStripeUnits: () => 0 },
+    'next/server': { NextResponse: Response }, '@/lib/api': { ...api, limit: async () => {} }, '@/lib/webhook-verify': { toStripeUnits: () => 0 },
     '@/lib/supabase/server': { admin: () => ({ from: () => query }), currentUser: async () => null },
   }, { process: { env: {} } });
   const r = await POST({ json: async () => ({ source_type: 'order', source_id: '00000000-0000-4000-8000-000000000001', provider: 'stripe_card' }) });

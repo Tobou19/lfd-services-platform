@@ -25,10 +25,10 @@ const api = load('lib/api.ts', {
 
 async function payInvoice(invoice, amount) {
   const inserted = [];
-  const query = { select: () => query, eq: () => query, single: async () => ({ data: invoice }), insert: async row => { inserted.push(row); return { data: null, error: null }; } };
+  const query = { select: () => query, eq: () => query, single: async () => ({ data: invoice }), update: () => query };
   const { POST } = load('app/api/payments/initiate/route.ts', {
-    'next/server': next, '@/lib/api': api, '@/lib/webhook-verify': verify,
-    '@/lib/supabase/server': { admin: () => ({ from: () => query }), currentUser: async () => null },
+    'next/server': next, '@/lib/api': { ...api, limit: async () => {} }, '@/lib/webhook-verify': verify,
+    '@/lib/supabase/server': { admin: () => ({ from: () => query, rpc: async (name, {p_tx}) => { assert.equal(name, 'open_payment'); inserted.push(p_tx); return {data: {}}; } }), currentUser: async () => null },
   }, {
     process: { env: { STRIPE_SECRET_KEY: 'x', STRIPE_WEBHOOK_SECRET: 'x', NEXT_PUBLIC_APP_URL: 'https://example.invalid' } },
     fetch: async () => Response.json({ url: 'https://example.invalid/pay' }),
@@ -51,7 +51,7 @@ test('CinetPay : une vérification illisible ou incomplète n’est ni acquitté
   const send = async reply => {
     const rpc = [];
     const { POST } = load('app/api/webhooks/payments/route.ts', {
-      'next/server': next, '@/lib/api': api, '@/lib/webhook-verify': verify, '@/lib/after-payment': { afterPayment() {} },
+      'next/server': next, '@/lib/api': { ...api, limit: async () => {} }, '@/lib/webhook-verify': verify, '@/lib/after-payment': { afterPayment() {} },
       '@/lib/supabase/server': { admin: () => ({ rpc: async (name, args) => { rpc.push(args); return { data: { result: 'settled' }, error: null }; } }) },
     }, { process: { env: { CINETPAY_API_KEY: secret, CINETPAY_SITE_ID: site, CINETPAY_SECRET_KEY: secret } }, fetch: async () => reply });
     const body = new URLSearchParams({ cpm_site_id: site, cpm_trans_id: ref, cpm_amount: '500', cpm_currency: 'XAF' }).toString();
@@ -69,7 +69,7 @@ test('Statut de paiement : une panne de base n’est pas « introuvable »', asy
   const status = async result => {
     const query = { select: () => query, eq: () => query, maybeSingle: async () => result };
     const { GET } = load('app/api/payments/status/route.ts', {
-      'next/server': next, '@/lib/api': api, '@/lib/supabase/server': { admin: () => ({ from: () => query }) },
+      'next/server': next, '@/lib/api': { ...api, limit: async () => {} }, '@/lib/supabase/server': { admin: () => ({ from: () => query }) },
     });
     return (await GET({ nextUrl: new URL('https://example.invalid/?ref=x') })).status;
   };

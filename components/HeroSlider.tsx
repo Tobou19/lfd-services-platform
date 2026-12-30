@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { hero } from '@/lib/site';
+import { Leaves3D } from './Leaves3D';
 import { useSite } from './Providers';
 
 export function HeroSlider({ photos }: { photos: string[] }) {
@@ -21,6 +22,7 @@ export function HeroSlider({ photos }: { photos: string[] }) {
     <section aria-label={t('À la une', 'Highlights')} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={e => { if (e.target.matches("a")) setStop(true); }} className="deep relative min-h-[620px] overflow-hidden bg-forest xl:min-h-[724px]">
       {photos.map((f, k) => (k === 0 || ready) && <Image key={f} src={`/images/${f}.jpg`} alt="" fill priority={k === 0} fetchPriority={k === i ? "high" : "low"} sizes="100vw" className={`object-cover transition-[opacity,scale] duration-[1400ms] ease-out ${k === i ? 'scale-100 opacity-100' : 'scale-110 opacity-0'}`} />)}
       <span className="absolute inset-0 bg-forest/85 md:bg-transparent md:bg-linear-to-r md:from-forest md:from-20% md:via-forest/85 md:via-60% md:to-forest/25" aria-hidden />
+      <Leaves3D />
       <div className="wrap relative flex min-h-[620px] flex-col justify-center py-20 xl:min-h-[724px]">
         <div className="grid">{hero.map((h, k) => {
           const Tag = k === i ? 'h1' : 'h2';

@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 import Link from 'next/link';
 import { MAX_LINES, MAX_QUANTITY } from '@/lib/order-validation.mjs';
 import { money, productPrice } from '@/lib/money';
@@ -6,8 +7,8 @@ import { categories } from '@/lib/site';
 import { Art } from './Art';
 import { useSite, type Product } from './Providers';
 export function Cover({ p, n = 0, eager }: { p: Product; n?: number; eager?: boolean }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return p.cover_image_url ? <img src={p.cover_image_url} alt="" loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} className="aspect-square w-full object-cover" /> : <Art n={n} className="aspect-square w-full" />;
+  // Seules les images de notre stockage peuvent être redimensionnées ; une autre adresse est servie telle quelle.
+  return p.cover_image_url ? <Image priority={eager} src={p.cover_image_url} alt="" width={600} height={600} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" unoptimized={!/^\/|^https:\/\/[^/]+\.supabase\.co\//.test(p.cover_image_url)} className="aspect-square w-full object-cover" /> : <Art n={n} className="aspect-square w-full" />;
 }
 export function AddToCart({ p }: { p: Product }) {
   const { t, cart, setQty, setCartOpen } = useSite(), q = cart.find((l) => l.product.id === p.id)?.quantity ?? 0, out = !p.is_digital && p.stock_quantity < 1;

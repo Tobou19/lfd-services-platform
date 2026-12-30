@@ -1,7 +1,7 @@
 import 'server-only';
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { dbReady } from './supabase/server';
+import { admin, dbReady } from './supabase/server';
 
 export class ApiError extends Error { constructor(public status: number, message: string) { super(message); } }
 export const fail = (status: number, message: string): never => { throw new ApiError(status, message); };
@@ -18,6 +18,16 @@ export const handler = <A extends unknown[]>(fn: (...a: A) => Promise<Response>)
     return NextResponse.json({ error: 'Erreur interne du serveur. / Internal server error.' }, { status: 500 });
   }
 };
+/** Limite par visiteur et par formulaire. Large, car les opérateurs mobiles partagent une adresse entre de nombreux abonnés. */
+export async function limit(req: Request, form: string, max = 30, seconds = 600) {
+  const ip = req.headers.get('x-real-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0].trim();
+  if (!ip) return;
+  const key = crypto.createHmac('sha256', process.env.SUPABASE_SERVICE_ROLE_KEY!).update(`${form}|${ip}`).digest('hex');
+  const { data, error } = await admin().rpc('hit_rate', { p_key: key, p_max: max, p_seconds: seconds });
+  // Une panne du compteur ne doit pas fermer les formulaires.
+  if (error) console.error('Limite de fréquence', error.message);
+  else if (data === false) fail(429, 'Trop de demandes. Réessayez dans quelques minutes.');
+}
 export const text = (v: unknown, label: string, max = 200, required = true) => {
   const s = typeof v === 'string' ? v.trim() : '';
   if (required && !s) fail(400, `Champ obligatoire : ${label}.`);
@@ -32,7 +42,7 @@ export const personName = (v: unknown) => {
 };
 export const email = (v: unknown) => {
   const s = text(v, 'email', 254).toLowerCase();
-  if (!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(s)) fail(400, 'Adresse email invalide.');
+  if (!/^[^\s@<>"?&%]+@[^\s@<>"?&%]+\.[^\s@<>"?&%]+$/.test(s)) fail(400, 'Adresse email invalide.');
   return s;
 };
 export const uuid = (v: unknown) => {

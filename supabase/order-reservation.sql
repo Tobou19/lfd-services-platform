@@ -1,13 +1,13 @@
--- Commande atomique avec retenue de stock. Exécuter après schema.sql et admin-controls.sql, une seule fois,
--- AVANT de publier le code qui appelle place_order.
+-- Commande atomique avec retenue de stock. Exécuter après schema.sql , admin-controls.sql et protections.sql, une seule fois,
+-- AVANT de publier le code qui appelle lfd_reserve_order.
 BEGIN;
 
-CREATE INDEX order_items_product_id_idx ON public.order_items (product_id);
+CREATE INDEX IF NOT EXISTS order_items_product_id_idx ON public.order_items (product_id);
 CREATE INDEX orders_pending_created_idx ON public.orders (created_at) WHERE status = 'pending';
 
 -- Commande et lignes dans la même transaction. Un article reste retenu 60 minutes par une commande non payée.
 -- Ordre des verrous : email, commande reprise, puis produits par id (même sens que settle_payment : commande puis produits).
-CREATE FUNCTION public.place_order(p_number TEXT, p_user UUID, p_name TEXT, p_email TEXT, p_phone TEXT, p_address TEXT, p_currency TEXT, p_items JSONB, p_previous UUID DEFAULT NULL)
+CREATE FUNCTION public.lfd_reserve_order(p_number TEXT, p_user UUID, p_name TEXT, p_email TEXT, p_phone TEXT, p_address TEXT, p_currency TEXT, p_items JSONB, p_previous UUID DEFAULT NULL)
 RETURNS JSONB LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
   v_email TEXT := lower(btrim(p_email));
@@ -87,7 +87,7 @@ BEGIN
 END $$;
 
 -- Deux différences avec schema.sql : un montant ou une devise NULL est refusé (IS DISTINCT FROM), et les produits
--- sont verrouillés dans l'ordre des id (évite un interblocage avec place_order).
+-- sont verrouillés dans l'ordre des id (évite un interblocage avec lfd_reserve_order).
 CREATE OR REPLACE FUNCTION public.settle_payment(p_ref TEXT, p_amount NUMERIC, p_currency TEXT, p_payload JSONB)
 RETURNS JSONB LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE tx public.payment_transactions; n INT;
@@ -131,6 +131,6 @@ BEGIN
 END $$;
 
 -- CREATE OR REPLACE conserve les droits de settle_payment (service_role seulement).
-REVOKE EXECUTE ON FUNCTION public.place_order FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.place_order TO service_role;
+REVOKE EXECUTE ON FUNCTION public.lfd_reserve_order FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.lfd_reserve_order TO service_role;
 COMMIT;

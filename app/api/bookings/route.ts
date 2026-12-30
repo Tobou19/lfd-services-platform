@@ -1,5 +1,5 @@
 import { after, NextRequest, NextResponse } from 'next/server';
-import { check, code, email, fail, handler, text, personName } from '@/lib/api';
+import { check, code, email, fail, handler, limit, text, personName } from '@/lib/api';
 import { sendBookingRequestEmail } from '@/lib/email/sendBookingRequestEmail';
 import { getLang } from '@/lib/lang-server';
 import { departments } from '@/lib/site';
@@ -17,6 +17,7 @@ export const GET = handler(async (req: NextRequest) => {
 });
 
 export const POST = handler(async (req: NextRequest) => {
+  await limit(req, 'reservation');
   const b = await req.json(), department = known(b.department);
   if (!['en_ligne', 'presentiel'].includes(b.meeting_mode)) fail(400, 'Choisissez un format.');
   // Créneaux en heure de Yaoundé (UTC+1 toute l'année), du lundi au samedi.

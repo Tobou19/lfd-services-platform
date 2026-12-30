@@ -1,9 +1,10 @@
-﻿import '@fontsource/marcellus/400.css';
+import '@fontsource/marcellus/latin-ext-400.css';
 import '@fontsource/source-sans-3/400.css';
 import '@fontsource/source-sans-3/600.css';
 import '@fontsource/source-sans-3/700.css';
 import './globals.css';
 import type { Metadata } from 'next';
+import localFont from 'next/font/local';
 import { cookies } from 'next/headers';
 import { CartDrawer } from '@/components/CartDrawer';
 import { Header } from '@/components/Header';
@@ -12,6 +13,9 @@ import { Footer } from '@/components/sections';
 import { getT } from '@/lib/lang-server';
 import { isCurrency } from '@/lib/money';
 import { site } from '@/lib/site';
+
+// Police des titres préchargée : le titre d'accueil ne saute pas à son arrivée.
+const marcellus = localFont({ src: '../node_modules/@fontsource/marcellus/files/marcellus-latin-400-normal.woff2', weight: '400', display: 'swap', variable: '--font-marcellus' });
 
 export async function generateMetadata(): Promise<Metadata> {
   const { lang, t, tr } = await getT();
@@ -37,7 +41,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
     email: site.email || undefined, telephone: site.phones[0],
   };
   return (
-    <html lang={lang}><body>
+    <html lang={lang} className={marcellus.variable}><body>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, '\\u003c') }} />
       <Providers lang={lang} currency={isCurrency(c) ? c : 'XAF'}>
         <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-gold focus:p-3 focus:text-black">{t('Aller au contenu', 'Skip to content')}</a>

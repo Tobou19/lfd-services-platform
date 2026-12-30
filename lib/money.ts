@@ -6,7 +6,7 @@ export const isCurrency = (c: unknown): c is Currency => CURRENCIES.includes(c a
 
 export function productPrice(p: { price_xaf: number | string; price_usd: number | string }, c: Currency) {
   if (c === 'USD') return Number(p.price_usd);
-  // Une seule division d'entiers : même centime que place_order, sans erreur d'arrondi sur les conversions exactes.
+  // Une seule division d'entiers : même centime que lfd_reserve_order, sans erreur d'arrondi sur les conversions exactes.
   if (c === 'EUR') return Math.ceil((Number(p.price_xaf) * 100_000) / Math.round(XAF_PER_EUR * 1000)) / 100;
   return Number(p.price_xaf);
 }
