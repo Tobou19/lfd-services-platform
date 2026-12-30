@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { check, code, fail, handler, uuid } from '@/lib/api';
+import { check, code, fail, handler, limit, uuid } from '@/lib/api';
 import { admin, currentUser } from '@/lib/supabase/server';
 import { toStripeUnits } from '@/lib/webhook-verify';
 
 const RETURN: Record<string, string> = { invoice: '/payer-facture', order: '/boutique', booking: '/reservation', course: '/academie', event_ticket: '/seminaires' };
 
 /** Place retenue 60 min : paiement à lancer sous 25 min, session Stripe limitée à 31 min, donc pas de double vente. */
-const expired = (created: string) => Date.now() - +new Date(created) > 25 * 60e3 && fail(409, 'Réservation expirée. Recommencez pour obtenir une nouvelle place.');
+const expired = (created: string, why = 'Réservation expirée. Recommencez pour obtenir une nouvelle place.') => Date.now() - +new Date(created) > 25 * 60e3 && fail(409, why);
 
 /** Le montant est toujours recalculé depuis la base : celui du navigateur ne sert que pour un acompte de facture. */
 async function due(type: string, id: string, partial: unknown) {
@@ -22,6 +22,7 @@ async function due(type: string, id: string, partial: unknown) {
   }
   if (type === 'order') {
     const { data: o } = await db.from('orders').select('*').eq('id', id).eq('status', 'pending').single();
+    if (o) expired(o.created_at, 'Commande expirée. Validez à nouveau votre panier.');
     return o ? { amount: Number(o.total_amount), currency: o.currency as string, email: o.customer_email as string, user_id: o.user_id as string | null } : fail(409, 'Commande introuvable ou déjà réglée.');
   }
   if (type === 'booking') {
@@ -48,6 +49,7 @@ async function due(type: string, id: string, partial: unknown) {
 }
 
 export const POST = handler(async (req: NextRequest) => {
+  await limit(req, 'paiement');
   const b = await req.json();
   const source_id = uuid(b.source_id), provider = String(b.provider);
   if (!['stripe_card', 'mtn_momo', 'orange_money'].includes(provider)) fail(400, 'Moyen de paiement non pris en charge.');
@@ -63,7 +65,9 @@ export const POST = handler(async (req: NextRequest) => {
   } else if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET) fail(503, 'Le paiement par carte n’est pas encore activé.');
 
   const db = admin(), ref = code('LFD', 12), app = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
-  check(await db.from('payment_transactions').insert({ transaction_ref: ref, user_id: d.user_id, source_type: b.source_type, source_id, provider, amount: d.amount, currency: d.currency }));
+  const open = check(await db.rpc('open_payment', { p_tx: { transaction_ref: ref, user_id: d.user_id, source_type: b.source_type, source_id, provider, amount: d.amount, currency: d.currency } }));
+  if (open.checkout_url) return NextResponse.json(open);
+  if (open.transaction_ref) fail(409, 'Un paiement est déjà en cours d’ouverture. Patientez quelques secondes.');
   const back = `${app}/paiement-confirme?ref=${ref}`;
   let url: string | undefined, why: unknown;
   try {
@@ -94,5 +98,6 @@ export const POST = handler(async (req: NextRequest) => {
     await db.from('payment_transactions').update({ status: 'failed' }).eq('transaction_ref', ref);
     fail(502, 'La passerelle de paiement a refusé la demande. Réessayez ou choisissez un autre moyen.');
   }
+  await db.from('payment_transactions').update({ checkout_url: url }).eq('transaction_ref', ref);
   return NextResponse.json({ transaction_ref: ref, checkout_url: url });
 });

@@ -6,7 +6,7 @@ Next.js 16, TypeScript, Tailwind 4, Supabase, Stripe, CinetPay (MTN MoMo et Oran
 ## Démarrer
 
 1. Node 22, puis `npm install`.
-2. Créer un projet Supabase vierge et exécuter `supabase/schema.sql` dans l'éditeur SQL. `supabase/seed-demo.sql` ajoute des fiches de démonstration (facultatif).
+2. Créer un projet Supabase vierge et exécuter, dans cet ordre, `supabase/schema.sql`, `supabase/admin-controls.sql` puis `supabase/protections.sql` dans l'éditeur SQL. `supabase/seed-demo.sql` ajoute des fiches de démonstration (facultatif).
 3. Dans Supabase, garder « Confirm email » **activé** : un bénéficiaire voit ses factures grâce à son email vérifié.
    Dans Authentication > URL Configuration : Site URL = adresse du site, Redirect URLs = `<adresse>/**`. Brancher un SMTP (Resend par exemple) : l'envoi intégré à Supabase est très limité.
 4. Copier `.env.example` en `.env.local` et le remplir. `npm run dev`, puis http://localhost:3000.

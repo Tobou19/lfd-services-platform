@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
@@ -29,13 +29,13 @@ function fixture(provider, accepted = true) {
       const query = {
         select() { assert.equal(table, 'orders'); return query; },
         eq() { return query; },
-        single: () => ({ data: { total_amount: amount, currency, customer_email: 'demo@example.invalid' } }),
-        insert(row) { assert.equal(table, 'payment_transactions'); state.transactions.push(row); return {}; },
-        update(row) { assert.equal(table, 'payment_transactions'); state.updates.push(row); return query; },
+        single: () => ({ data: { total_amount: amount, currency, customer_email: 'demo@example.invalid', created_at: new Date().toISOString() } }),
+        update(row) { assert.equal(table, 'payment_transactions'); if (!row.checkout_url) state.updates.push(row); return query; },
       };
       return query;
     },
     rpc(name, args) {
+      if (name === 'open_payment') { state.transactions.push(args.p_tx); return { data: {} }; }
       assert.equal(name, 'settle_payment');
       assert.equal(args.p_amount, amount);
       assert.equal(args.p_currency.toUpperCase(), currency);
@@ -47,7 +47,7 @@ function fixture(provider, accepted = true) {
   const modules = {
     'next/server': { NextResponse: Response, after: fn => fn() },
     '@/lib/api': {
-      check: result => result.data, code: () => ref, uuid: id => id,
+      check: result => result.data, code: () => ref, uuid: id => id, limit: () => {},
       fail: status => { throw Error(String(status)); },
       handler: fn => fn,
     },

@@ -4,7 +4,7 @@
   --color-leaf: #0b5d34; --color-forest: #06331f; --color-violet: #4b1d7d; --color-gold: #d4af37;
   --color-ink: #ffffff; --color-panel: #eef6f0; --color-strong: #0d1a13; --color-mute: #46554c; --color-line: #cfe0d5; --color-edge: #6f8277;
   --color-accent: #0b5d34; --color-danger: #a1161c;
-  --font-head: 'Marcellus', serif; --font-body: 'Source Sans 3', sans-serif;
+  --font-head: var(--font-marcellus), 'Marcellus', serif; --font-body: 'Source Sans 3', sans-serif;
 }
 @layer base {
   html { background: var(--color-ink); font-synthesis: none; }
@@ -31,13 +31,10 @@
   .card { @apply overflow-hidden rounded-2xl border border-line bg-panel; }
   .pic { @apply overflow-hidden rounded-2xl; }
 }
-@keyframes slide { to { transform: translateX(-50%); } }
 @keyframes drift { from { transform: scale(1.12); } to { transform: scale(1); } }
-.marquee { width: max-content; animation: slide 48s linear infinite; }
-.marquee:hover, .marquee:focus-within { animation-play-state: paused; }
 .hero-pic { animation: drift 9s ease-out both; }
 @supports (animation-timeline: view()) { .pic img { animation: drift linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; } }
-@media (prefers-reduced-motion: reduce) { .marquee { width: auto; flex-wrap: wrap; } .marquee > [aria-hidden] { display: none; } .marquee, .hero-pic, .pic img { animation: none; } * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .hero-pic, .pic img { animation: none; } * { transition: none !important; } }
 @layer components {
   html { scroll-padding-top: 6rem; }
   .field { min-height: 48px; }
@@ -49,4 +46,16 @@
     .btn:hover, .btn-gold:hover { transform: translateY(-2px); }
   }
 }
-@media (max-width:767px) { .hero-pic, .pic img, .marquee {animation:none} .marquee {width:auto;flex-wrap:wrap} .marquee > [aria-hidden] {display:none} }
+@media (max-width:767px) { .hero-pic, .pic img { animation: none; } }
+/* Apparition et profondeur au défilement, sans JavaScript. `translate` laisse `transform` libre pour le survol. */
+@keyframes rise { from { opacity: var(--from, 0); translate: 0 var(--rise, 28px); } }
+@keyframes lift { from { translate: 0 34px; } to { translate: 0 -6px; } }
+@keyframes stand { from { transform: perspective(1000px) rotateX(32deg) scale(.94); } }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .rise { animation: rise ease-out both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+  @media (max-width: 767px) { .rise { --rise: 14px; --from: 1; } }
+  @media (min-width: 768px) {
+    .lift { animation: lift linear both; animation-timeline: view(); animation-range: cover 0% cover 60%; }
+    .stand { transform-origin: 50% 100%; animation: stand ease-out both; animation-timeline: view(); animation-range: entry 0% entry 95%; }
+  }
+} }

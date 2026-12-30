@@ -1,4 +1,4 @@
-﻿# LFD Services · Revue de la branche refonte-lfd
+# LFD Services · Revue de la branche refonte-lfd
 
 Périmètre local sous Node 22.24.0. B consigne les observations de conception et les contrôles défensifs. Aucun encaissement. Vérification SQL distante avec annulation des écritures de test. Les mesures commerciales restent à établir.
 
@@ -67,3 +67,25 @@ Avec Node 22 et le fichier de verrouillage du dépôt, exécuter npm ci, npm tes
 - Les indications de trajet reprennent les fiches bilingues de Yaoundé et Bafoussam. Les horaires spécifiques à certaines démarches ne sont pas présentés comme horaires généraux. La configuration WhatsApp du site reste prioritaire sur le numéro du communiqué public.
 - Les deux extraits muets de 18 secondes proviennent des visites APS10 en français et en anglais du projet ABA Mega Center 2. Ils sont identifiés comme simulations. Affiches extraites de chaque vidéo. Aucun fichier Office, inventaire privé ni dossier individuel inclus.
 - Les 24 tests Node couvrent notamment la présence des images, les liens du menu, les vidéos et les sections historiques.
+
+## Cycle du 30 décembre 2026 · attaque puis correctifs
+
+Ce cycle remplace plusieurs limites signalées plus haut. Migration `lfd_05_protections` (`supabase/protections.sql`) déjà appliquée au projet LFD : ne pas la rejouer.
+
+| Faille trouvée | Correctif |
+|---|---|
+| Deux clients pouvaient acheter la dernière unité | `place_order` : commande et lignes en une transaction, stock sous verrou et retenu une heure |
+| Une commande restait payable des mois plus tard à l'ancien prix | Paiement à lancer sous 25 minutes |
+| Deux onglets ouvraient deux paiements | `open_payment` : une seule page ouverte par achat, moyen et montant |
+| Aucune limite d'envoi sur les formulaires | 30 envois par 10 minutes et par visiteur (20 pour la recherche de facture), adresse IP hachée |
+| Journal modifiable, suppressions et billets absents | Journal en ajout seul, lignes chaînées par SHA-256, contrôle affiché dans la console |
+| Envois anonymes chassant les opérations du personnel | Vue filtrée sur les opérations utiles |
+| Aucune politique de sécurité du contenu | CSP avec jeton unique par page (`proxy.ts`) |
+| Copie cachée injectable par une adresse e-mail | Caractères `?`, `&` et `%` refusés |
+| Un seul chiffre sur huit entièrement visible sur mobile | Grille fixe, sans défilement automatique |
+
+Ajouts visuels : feuilles 3D en WebGL natif sur ordinateur (`components/Leaves3D.tsx`), apparitions, profondeur et carte redressée au défilement en CSS. Tout est coupé si le visiteur demande moins de mouvement. La 3D reste absente sur téléphone et en mode économie de données.
+
+Mesures locales de l'accueil : LCP 1,9 s et CLS inférieur à 0,001 sur mobile simulé (1,6 Mbit/s, 150 ms, processeur ralenti quatre fois), 345 Ko transférés. 60 images par seconde sur ordinateur avec un rendu logiciel. Ces chiffres n'incluent pas la latence de production.
+
+Limites restantes : un même client peut encore ouvrir deux paiements s'il change de moyen ou de montant ; un client qui passe deux commandes avec la même adresse n'est pas bloqué par sa propre réservation de stock ; un administrateur de la base peut désactiver les protections du journal, et la suppression des dernières lignes ne se voit qu'avec une copie externe. Les pages `/mentions-legales` et `/confidentialite` décrivent le fonctionnement réel du site mais doivent être complétées et validées par un professionnel. Les conditions de vente restent à rédiger.

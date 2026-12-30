@@ -1,4 +1,4 @@
-﻿import {PGlite} from '@electric-sql/pglite'
+import {PGlite} from '@electric-sql/pglite'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const db = new PGlite()
@@ -19,7 +19,7 @@ try {
  create table storage.buckets(id text primary key,name text, public boolean);
  create table storage.objects(bucket_id text);
  `)
- for (const file of ['schema.sql','admin-controls.sql']) {
+ for (const file of ['schema.sql','admin-controls.sql','protections.sql']) {
    await sql(readFileSync(new URL('../supabase/'+file, import.meta.url),'utf8'))
    console.log('OK',file)
  }
@@ -70,5 +70,39 @@ try {
  assert.equal(await stock(),7)
  assert.equal((await rows('select status from orders'))[0].status,'paid')
  console.log('OK settlement and duplicate, stock 10 → 7 → 7, order paid')
+ // Dernière unité : un seul client l'obtient ; le même client peut reprendre son panier.
+ await sql("update products set stock_quantity=1")
+ const product=(await rows('select id from products'))[0].id
+ const order = async (mail,q=1)=>(await db.query('select public.place_order($1,$2) as r',[{order_number:'N'+Math.random(),customer_name:'T',customer_email:mail,customer_phone:'1',currency:'XAF'},JSON.stringify([{product_id:product,quantity:q,unit_price:100}])])).rows[0].r
+ const first=await order('a@example.invalid')
+ assert.equal(first.amount,100)
+ assert.equal((await order('b@example.invalid')).error,'stock')
+ assert.ok((await order('A@example.invalid')).id)
+ await sql("update orders set created_at=now()-interval '2 hours' where status='pending'")
+ assert.ok((await order('b@example.invalid')).id)
+ await sql('update products set is_active=false')
+ assert.equal((await order('c@example.invalid')).error,'gone')
+ console.log('OK atomic order, last unit held one hour')
+ const open = async (ref,provider='stripe_card')=>(await db.query('select public.open_payment($1) as r',[{transaction_ref:ref,source_type:'order',source_id:first.id,provider,amount:100,currency:'XAF'}])).rows[0].r
+ assert.deepEqual(await open('p1'),{})
+ assert.equal((await open('p2')).transaction_ref,'p1')
+ await sql("update payment_transactions set checkout_url='https://pay' where transaction_ref='p1'")
+ assert.equal((await open('p3')).checkout_url,'https://pay')
+ assert.deepEqual(await open('p4','mtn_momo'),{})
+ console.log('OK one open payment per provider')
+ const hit = async ()=>(await rows("select public.hit_rate('k',2,600) as r"))[0].r
+ assert.deepEqual([await hit(),await hit(),await hit()],[true,true,false])
+ console.log('OK rate limit')
+ await sql('reset role')
+ await sql("delete from orders where order_number='"+first.reference_code+"'")
+ assert.equal((await rows("select count(*)::int n from admin_events where operation='DELETE'"))[0].n,1)
+ await assert.rejects(sql('delete from admin_events'),{code:'42501'})
+ await assert.rejects(sql("update admin_events set actor=null"),{code:'42501'})
+ await sql("set lfd.uid='"+admin+"'")
+ const broken = async ()=>(await rows('select public.lfd_check_events() as r'))[0].r
+ assert.equal(await broken(),null)
+ await sql("alter table admin_events disable trigger append_only; update admin_events set record_id='x' where id=(select id from admin_events order by id offset 1 limit 1)")
+ assert.notEqual(await broken(),null)
+ console.log('OK append-only sealed journal, deletions logged')
 } catch(e) {console.error(e.message,e.code,e.where,e.position,e.detail,e.stack?.slice(0,450));process.exitCode=1}
 finally {await db.close()}

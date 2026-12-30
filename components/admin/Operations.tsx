@@ -60,13 +60,15 @@ export function Dashboard() {
 
 async function history() {
   const db = browserDb();
-  const [events, privileges] = await Promise.all([
-    db.from('admin_events').select('*').order('id', { ascending: false }).limit(30),
+  const [events, privileges, seal] = await Promise.all([
+    // Les envois anonymes de formulaires ne doivent pas chasser les opérations du personnel.
+    db.from('admin_events').select('*').or('actor.not.is.null,resource.in.(payment_transactions,profiles),operation.eq.DELETE').order('id', { ascending: false }).limit(30),
     db.from('admin_events').select('id', { count: 'exact', head: true }).eq('resource', 'profiles')
       .or('previous_role.in.(admin,staff),new_role.in.(admin,staff)').gte('created_at', new Date(Date.now() - 86400000).toISOString()),
+    db.rpc('lfd_check_events'),
   ]);
   if (events.error || privileges.error) throw new Error();
-  return { rows: events.data as Entry[], alerts: privileges.count };
+  return { rows: events.data as Entry[], alerts: privileges.count, sealed: !seal.error, broken: seal.data as number | null };
 }
 
 export function Access() {
@@ -78,6 +80,7 @@ export function Access() {
     <h2 className="text-3xl">Droits des comptes</h2>
     {journal.error && <Alert>Journal indisponible. Vérifiez les droits et la migration admin-controls.sql.</Alert>}
     {!!journal.data?.alerts && <Alert>{journal.data.alerts} changement(s) concernant le personnel ou les administrateurs ces dernières 24 heures. Vérifiez le journal.</Alert>}
+    {journal.data?.sealed && (journal.data.broken ? <Alert>Journal altéré à partir de la ligne {journal.data.broken}. Prévenez l’administrateur de la base.</Alert> : <Alert ok>Journal intact : chaque ligne correspond à son scellé.</Alert>)}
     <form className="flex flex-wrap items-end gap-3" onSubmit={e => {
       e.preventDefault();
       const email = String(new FormData(e.currentTarget).get('email')).trim();

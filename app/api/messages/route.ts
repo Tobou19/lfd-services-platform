@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { check, email, fail, handler, text, personName } from '@/lib/api';
+import { check, email, fail, handler, limit, text, personName } from '@/lib/api';
 import { admin } from '@/lib/supabase/server';
 
 export const POST = handler(async (req: NextRequest) => {
+  await limit(req, 'message');
   const b = await req.json(), db = admin();
   if (b.website) return NextResponse.json({ ok: true }); // champ piège rempli par un robot
   if (b.kind === 'newsletter') {
