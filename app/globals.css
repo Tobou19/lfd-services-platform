@@ -1,8 +1,8 @@
-﻿@import 'tailwindcss';
+@import 'tailwindcss';
 /* Palette LFD : vert, violet, or, blanc, noir. */
 @theme {
-  --color-leaf: #0b5d34; --color-forest: #073b30; --color-violet: #4b1d7d; --color-gold: #f1cb74;
-  --color-ink: #fffdf7; --color-panel: #eff3e9; --color-strong: #0d1a13; --color-mute: #46554c; --color-line: #cfe0d5; --color-edge: #6f8277;
+  --color-leaf: #0b5d34; --color-forest: #06331f; --color-violet: #4b1d7d; --color-gold: #d4af37;
+  --color-ink: #ffffff; --color-panel: #eef6f0; --color-strong: #0d1a13; --color-mute: #46554c; --color-line: #cfe0d5; --color-edge: #6f8277;
   --color-accent: #0b5d34; --color-danger: #a1161c;
   --font-head: 'Marcellus', serif; --font-body: 'Source Sans 3', sans-serif;
 }
@@ -16,7 +16,7 @@
 }
 @layer components {
   /* Zones sombres : mêmes composants, variables inversées. */
-  .deep { --color-strong: #fff; --color-mute: #dbe8e0; --color-line: #ffffff33; --color-edge: #ffffff80; --color-accent: #e8c65a; --color-ink: #073b30; --color-panel: #0a4229; color: var(--color-mute); }
+  .deep { --color-strong: #fff; --color-mute: #dbe8e0; --color-line: #ffffff33; --color-edge: #ffffff80; --color-accent: #e8c65a; --color-ink: #06331f; --color-panel: #0a4229; color: var(--color-mute); }
   .deep :focus-visible { outline-color: #fff; }
   .wrap { @apply mx-auto w-full max-w-[1220px] px-5; }
   .sec { @apply py-20 md:py-28; }
@@ -24,7 +24,7 @@
   .h2 { @apply text-[34px] md:text-[46px]; }
   .btn, .btn-gold { @apply inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full border px-7 text-center text-base font-semibold transition-colors; }
   .btn { @apply border-accent text-strong hover:bg-accent hover:text-ink; }
-  .btn-gold { @apply border-leaf bg-leaf text-white hover:border-forest hover:bg-forest; }
+  .btn-gold { @apply border-leaf bg-leaf text-white hover:border-violet hover:bg-violet; }
   .deep .btn-gold { @apply border-gold bg-gold text-black hover:border-white hover:bg-white; }
   .field { @apply block w-full rounded-lg border border-edge bg-ink px-4 py-3 text-base text-strong placeholder:text-mute focus:border-accent; }
   .lab { @apply mb-1.5 block text-[15px] text-strong; }
@@ -38,18 +38,14 @@
 .hero-pic { animation: drift 9s ease-out both; }
 @supports (animation-timeline: view()) { .pic img { animation: drift linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; } }
 @media (prefers-reduced-motion: reduce) { .marquee { width: auto; flex-wrap: wrap; } .marquee > [aria-hidden] { display: none; } .marquee, .hero-pic, .pic img { animation: none; } * { transition: none !important; } }
-
 @layer components {
   html { scroll-padding-top: 6rem; }
-  .kick { text-transform: uppercase; letter-spacing: .15em; font-size: .78rem; }
   .field { min-height: 48px; }
   .field:focus { box-shadow: 0 0 0 5px #16705016; }
-  .card { border-radius: 1.4rem; }
   .portal { transition: transform .25s, box-shadow .25s, border-color .25s; }
-  .botanical { transition: transform .45s ease-out; }
   .btn, .btn-gold { transition: background-color .2s, color .2s, transform .2s; }
   @media (hover:hover) and (prefers-reduced-motion:no-preference) {
-    .portal:hover { transform: translateY(-5px); box-shadow: 0 14px 32px #073b3014; }
+    .portal:hover { transform: perspective(950px) translateY(-5px) rotateX(2deg); box-shadow: 0 14px 32px #073b3014; }
     .btn:hover, .btn-gold:hover { transform: translateY(-2px); }
   }
 }

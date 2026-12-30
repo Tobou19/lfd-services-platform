@@ -41,7 +41,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, '\\u003c') }} />
       <Providers lang={lang} currency={isCurrency(c) ? c : 'XAF'}>
         <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-gold focus:p-3 focus:text-black">{t('Aller au contenu', 'Skip to content')}</a>
-        <Header /><main id="contenu" tabIndex={-1} className="scroll-mt-20">{children}</main><Footer /><CartDrawer />
+        <Header /><main id="contenu" tabIndex={-1} className="scroll-mt-20 xl:scroll-mt-32">{children}</main><Footer /><CartDrawer />
       </Providers></body></html>
   );
 }

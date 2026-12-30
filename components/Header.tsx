@@ -1,5 +1,5 @@
-﻿'use client';
-import { ArrowUpRight, Menu, Search, ShoppingBag, X } from 'lucide-react';
+'use client';
+import { ArrowUpRight, ChevronDown, Menu, Search, ShoppingBag, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -19,7 +19,6 @@ const keywords: Record<string, string> = {
   '/payer-facture': 'régler payer facture bill pay momo orange',
 };
 const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const primary = ['/services', '/boutique', '/academie', '/contact'];
 
 function ServiceFinder({ close }: { close: () => void }) {
   const { t, tr } = useSite();
@@ -62,10 +61,12 @@ function ServiceFinder({ close }: { close: () => void }) {
 export function Header() {
   const { lang, setLang, t, tr, currency, setCurrency, cart, setCartOpen } = useSite();
   const path = usePathname();
+  const [sub, setSub] = useState('');
+  const active = (href: string) => path === href.split('?')[0];
   const panel = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const close = () => panel.current?.close();
-  useEffect(() => { close(); }, [path]);
+  useEffect(() => { setSub(''); close(); }, [path]);
   useEffect(() => {
     if (!open) return;
     const old = document.body.style.overflow;
@@ -85,19 +86,29 @@ export function Header() {
           <Image src="/images/logo-lfd.png" alt="" width={48} height={48} className="size-9 sm:size-12" priority />
           <span>(LFD)<span className="text-accent">-Services</span></span>
         </Link>
-        <nav className="mr-auto hidden items-center gap-7 xl:flex" aria-label={t('Accès rapides', 'Quick access')}>
-          {primary.map(href => <Link key={href} href={href} className={linkClass} aria-current={path === href ? 'page' : undefined}>
-            {tr(nav.find(item => item.href === href)!.label)}
-          </Link>)}
-        </nav>
         <div className="hidden sm:block">{money}</div>
         <button onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className={button + ' text-base font-semibold'} aria-label={t('Switch to English', 'Passer en français')}>{lang === 'fr' ? 'EN' : 'FR'}</button>
         <button onClick={() => setCartOpen(true)} className={button + ' relative'} aria-label={`${t('Ouvrir le panier', 'Open cart')} (${count})`}>
           <ShoppingBag size={21} />{count > 0 && <span className="absolute right-0 top-0 min-w-5 rounded-full bg-leaf px-1 text-xs leading-5 text-white">{count > 99 ? '99+' : count}</span>}
         </button>
-        <Link href="/reservation" className="btn-gold !hidden !min-h-11 !px-5 md:!inline-flex">{t('Prendre rendez-vous', 'Book a session')}</Link>
+        <Link href="/payer-facture" className="btn-gold !hidden !min-h-11 !px-5 md:!inline-flex">{t('Payer une facture', 'Pay an invoice')}</Link>
+        <Link href="/reservation" className="btn-gold !hidden !min-h-11 !px-5 lg:!inline-flex">{t('Prendre rendez-vous', 'Book a session')}</Link>
         <button onClick={() => { panel.current?.showModal(); setOpen(true); }} className={button + ' bg-panel'} aria-haspopup="dialog" aria-expanded={open} aria-controls="menu" aria-label={t('Menu et recherche', 'Menu and search')}><Menu size={22} /></button>
       </div>
+      <nav aria-label={t('Navigation principale', 'Main navigation')} className="hidden border-t border-line xl:block" onKeyDown={e => { if (e.key === 'Escape') { setSub(''); (e.target as HTMLElement).closest('li.group')?.querySelector('button')?.focus(); } }}>
+        <ul className="wrap flex max-w-[1400px] flex-col py-2 xl:flex-row xl:justify-between xl:py-0">
+          {nav.map((n) => (
+            <li key={n.href + n.label.fr} className="group relative" onPointerEnter={e => { if (e.pointerType === 'mouse' && n.children) setSub(n.label.fr); }} onMouseLeave={() => setSub('')} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setSub(''); }}>
+              {n.children ? (
+                <button onClick={e => setSub((e.detail === 0 || !window.matchMedia('(hover: hover)').matches) && sub === n.label.fr ? '' : n.label.fr)} aria-expanded={sub === n.label.fr} className={`flex min-h-12 w-full items-center gap-1 whitespace-nowrap text-base font-semibold hover:text-accent ${n.children.some((c) => active(c.href)) ? 'text-accent' : 'text-strong'}`}>{tr(n.label)}<ChevronDown size={15} /></button>
+              ) : <Link href={n.href} aria-current={active(n.href) ? 'page' : undefined} className={`flex min-h-12 items-center whitespace-nowrap text-base font-semibold hover:text-accent ${active(n.href) ? 'text-accent' : 'text-strong'}`}>{tr(n.label)}</Link>}
+              {n.children && (
+                <ul className={`${sub === n.label.fr ? 'block' : 'hidden'} pl-4 xl:absolute xl:left-0 xl:top-full xl:min-w-64 xl:rounded-xl xl:shadow-lg xl:border xl:border-line xl:bg-panel xl:p-2 `}>
+                  {n.children.map((c) => <li key={c.href}><Link href={c.href} onClick={() => { setOpen(false); setSub(''); }} className="flex min-h-11 items-center px-3 text-strong hover:text-accent">{tr(c.label)}</Link></li>)}
+                </ul>)}
+            </li>))}
+        </ul>
+      </nav>
       <dialog id="menu" ref={panel} aria-labelledby="menu-heading" onClose={() => setOpen(false)}
         onClick={e => { if (e.target === e.currentTarget) close(); }}
         className="fixed inset-y-0 left-auto right-0 m-0 h-dvh max-h-none w-full max-w-md overscroll-contain bg-ink text-mute shadow-xl backdrop:bg-black/45">
@@ -113,7 +124,7 @@ export function Header() {
             <Link onClick={close} className="btn !px-2" href="/payer-facture">{t('Payer une facture', 'Pay an invoice')}</Link>
           </div>
           <nav aria-label={t('Navigation principale', 'Main navigation')}>
-            {nav.filter(n => n.href !== '/reservation').map(n => n.children ?
+            {nav.map(n => n.children ?
               <details key={n.href} className="border-t border-line">
                 <summary className="cursor-pointer py-3 font-semibold text-strong hover:text-accent">{tr(n.label)}</summary>
                 <div className="rounded-xl bg-panel px-4">

@@ -4,17 +4,17 @@ Périmètre local sous Node 22.24.0. B consigne les observations de conception e
 
 ## 1 · Identité et mouvement
 
-- **A — Médias et outils**. Sur les volumes C et E, 41 590 chemins de fichiers accessibles correspondant aux extensions recherchées, ressources logicielles incluses. Inventaire privé hors Git. Photos LFD mains et plantes, fruits et légumes, conférence. Recadrage du panneau supérieur droit de 206_Cultures_maraicheres_legumes.png avec Sharp, WebP de 82 348 octets. Les deux présentations ABA Center évoquent dix services et pèsent plus de 286 Mo chacune. Les treize GLB repérés ne sont pas nécessaires à cette composition.
+- **A — Médias et outils**. Sur les volumes C et E, 41 590 chemins de fichiers accessibles correspondant aux extensions recherchées, ressources logicielles incluses. Inventaire privé hors Git. Bandeau original conservé avec ses trois images. Visuel supplémentaire dans la FAQ sur ordinateur. Recadrage du panneau supérieur droit de 206_Cultures_maraicheres_legumes.png avec Sharp, WebP de 82 348 octets. Les deux présentations ABA Center évoquent dix services et pèsent plus de 286 Mo chacune. Les treize GLB repérés ne sont pas nécessaires à cette composition.
 - **B — Diagnostic**. Le bandeau initial montait trois images et changeait de texte toutes les sept secondes.
-- **C — Réalisation**. HeroSlider monte une image à la fois avec Next Image. Perspective CSS au pointeur, sauf sur écran étroit ou en mode mouvement réduit. Palette forêt, ivoire et or. Aucune nouvelle dépendance de production.
+- **C — Réalisation**. HeroSlider conserve ses trois messages, donne la priorité au visuel courant et suspend la progression en arrière-plan. Perspective CSS sur les cartes des portails au survol. Palette initiale conservée. Aucune nouvelle dépendance de production.
 - **D — Validation**. Captures Chrome sur ordinateur et mobile. Aucun modèle WebGL ni film publié. Vérifier la licence du nouveau visuel et les autorisations des personnes identifiables avant diffusion.
 
 ## 2 · Accueil
 
 - **A**. React, Lucide, photos de la section précédente, textes bilingues.
 - **B**. Les raccourcis de réservation et de boutique nécessitaient de parcourir plusieurs messages ou sections.
-- **C**. Deux liens permanents, quatre accès rapides, trois réponses dépliables et chiffres de mission existants. Aucun avis client inventé.
-- **D**. Passage à la deuxième image et ouverture de la FAQ dans Chrome. Pour mesurer la conversion, comparer le nombre de réservations confirmées au nombre de visites du parcours, après validation du dispositif de mesure.
+- **C**. Les sections, les chiffres et les quatre portails restent à leur place. Trois réponses dépliables complètent la page avant la newsletter. Aucun avis client inventé.
+- **D**. Sélection du deuxième message et ouverture de la FAQ dans Chrome. Pour mesurer la conversion, comparer le nombre de réservations confirmées au nombre de visites du parcours, après validation du dispositif de mesure.
 
 ## 3 · Mobile
 
