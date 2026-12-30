@@ -1,6 +1,6 @@
 ﻿# LFD Services · Revue de la branche refonte-lfd
 
-Périmètre local sous Node 22.24.0. B consigne les observations de conception et les contrôles défensifs. Aucune intrusion, transaction financière ou intervention sur la production. Les mesures commerciales restent à établir.
+Périmètre local sous Node 22.24.0. B consigne les observations de conception et les contrôles défensifs. Aucun encaissement. Vérification SQL distante avec annulation des écritures de test. Les mesures commerciales restent à établir.
 
 ## 1 · Identité et mouvement
 
@@ -28,19 +28,19 @@ Périmètre local sous Node 22.24.0. B consigne les observations de conception e
 - **A**. JavaScript local, tests Node, catalogue et tarifs Supabase existants.
 - **B**. La normalisation des lignes et les calculs monétaires exigeaient des règles partagées et testables.
 - **C**. lib/order-validation.mjs regroupe les identifiants, limite le panier à 50 lignes et 999 unités par produit et additionne en unités monétaires entières. app/api/orders/route.ts relit les prix et le stock actifs. Recherche par intentions, synonymes et préfixes, tri et suggestions TF-IDF par similarité textuelle. Pas de modèle conversationnel ni de profilage.
-- **D**. Onze tests locaux passent, dont cinq ajoutés. La création de la commande et de ses lignes reste en deux écritures avec suppression compensatoire. Les prestataires de paiement ne sont pas connectés à ce test.
+- **D**. 21 tests locaux passent, dont 15 ajoutés. La création de la commande et de ses lignes reste en deux écritures avec suppression compensatoire. Les prestataires de paiement ne sont pas connectés à ce test.
 
 ## 5 · Administration
 
 - **A**. Console React, client Supabase, migration supabase/admin-controls.sql à appliquer une fois après schema.sql sur une copie de test.
 - **B**. Il manquait une vue consolidée des opérations en attente et un historique dédié des changements de rôles.
 - **C**. Quatre compteurs actualisés toutes les 60 secondes si la page est visible. Confirmation de rôle, contrôle administrateur, protection contre la modification de son propre rôle et vérification du rôle précédent. Historique des changements de rôle et des créations ou modifications de dix tables, alerte interne sur 24 heures. Renommage des médias et édition des couvertures de produits par URL.
-- **D**. Compilation et comparaison avec le schéma versionné uniquement. Sur préproduction, vérifier avec des comptes de démonstration les vues client, personnel et administrateur, un changement de rôle confirmé et son événement. Le journal ne couvre pas les suppressions, peut avoir un acteur absent pour les opérations serveur et reste modifiable par un administrateur de base. Pas de stockage immuable externe ni d’alerte hors console.
+- **D**. Migration exécutée et testée sur PostgreSQL embarqué avec Auth et Storage simulés. Sur préproduction, vérifier avec des comptes de démonstration les vues client, personnel et administrateur, un changement de rôle confirmé et son événement. Le journal ne couvre pas les suppressions, peut avoir un acteur absent pour les opérations serveur et reste modifiable par un administrateur de base. Pas de stockage immuable externe ni d’alerte hors console.
 
 ## 6 · Audit et priorités
 
 - **A**. Next Metadata, JSON-LD Organization, sitemap, TypeScript, Chrome et Playwright hors dépôt.
-- **B**. Sans environnement connecté, la compilation ne démontre ni l’encaissement, ni les permissions en base, ni la conformité juridique.
+- **B**. La compilation ne démontre ni l’encaissement, ni les permissions en base, ni la conformité juridique.
 - **C**. Métadonnées bilingues, liens de catalogue et événements normalisés, navigation clavier et lien vers le contenu.
 - **D**. Validation locale par les commandes ci-dessous. Priorités avant généralisation.
 
@@ -52,3 +52,11 @@ Périmètre local sous Node 22.24.0. B consigne les observations de conception e
 ## Reproduire
 
 Avec Node 22 et le fichier de verrouillage du dépôt, exécuter npm ci, npm test puis npm run build -- --webpack. Démarrer avec npm start. Les portails connectés nécessitent une configuration de test conforme au README. Ne jamais versionner .env.local.
+
+## Validation complémentaire avant publication Git
+
+- Node 22, 21 tests réussis et contrôle TypeScript réussi. Les tests structurels couvrent les sections de la page initiale, les menus et les onglets administratifs.
+- Les six scénarios de tests/payment-routes.test.mjs exécutent les gestionnaires de paiement avec des réponses simulées. Aucun appel à Stripe ou CinetPay, aucune carte ni aucun portefeuille débité. Les clés de test ne sont pas configurées. La livraison réelle de notifications et les encaissements restent à vérifier en environnement prestataire de test.
+- tests/supabase-admin.test.mjs applique schema.sql puis admin-controls.sql sur PGlite. Données de démonstration, comptes et stockage simulés. Contrôles des rôles, du journal et des règlements.
+- Sur le projet Supabase lfd-services-platform, 15 tables publiques avec RLS activée. La fonction settle_payment a traité une commande fictive de 300 XAF, puis reconnu le doublon. Stock de 10 à 7 puis 7. Annulation de la sous-transaction et vérification de l’absence des quatre enregistrements. Ce test séquentiel ne mesure pas les appels concurrents.
+- La migration admin-controls.sql reste à déployer. Les fonctions correspondantes sont uniquement validées en local. Aucune modification durable du schéma distant.
