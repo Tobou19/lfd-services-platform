@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { MessageForm } from '@/components/forms';
 import { Figures, Head, HowWeHelp, PageTitle } from '@/components/sections';
 import { getT } from '@/lib/lang-server';
@@ -18,6 +19,12 @@ export default async function Page() {
         <div className="border-l-2 border-gold pl-5"><h3 className="text-2xl">Bafoussam</h3>
           <p className="mt-2">{t('Au Pessi Hôtel, derrière Avenir Voyage, sur la route de Bandjoun.', 'At Pessi Hôtel, behind Avenir Voyage, on the road to Bandjoun.')}</p></div>
       </div>
+      <details className="mt-8 border-y border-line py-4">
+        <summary className="cursor-pointer py-2 font-head text-xl text-strong">{t('Comment préparer ma première visite ?', 'How should I prepare for my first visit?')}</summary>
+        <p className="mt-3 max-w-3xl">{t('Écrivez au centre par WhatsApp ou SMS en précisant votre ville, le service souhaité et vos disponibilités. Demandez quels documents apporter et faites confirmer votre créneau avant de partir.', 'Message the centre on WhatsApp or by text with your city, the service you need and your availability. Ask what to bring and confirm your appointment before travelling.')}</p>
+        <p className="my-3 max-w-3xl">{t('Si votre appel est interrompu, complétez votre demande par écrit. Gardez vos documents médicaux pour la consultation.', 'If your call is cut short, follow up in writing. Keep your medical documents for your consultation.')}</p>
+        <Link className="btn mt-2" href="/reservation">{t('Choisir une séance', 'Choose a session')}</Link>
+      </details>
     </section>
     <section className="sec"><div className="wrap grid gap-12 lg:grid-cols-2"><Head kick="Contact" title={t('Envoyez-nous un message', 'Send us a message')} /><MessageForm kind="contact" /></div></section>
     <HowWeHelp /><Figures /></>;

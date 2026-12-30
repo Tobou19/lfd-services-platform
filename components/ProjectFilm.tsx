@@ -16,8 +16,20 @@ export async function ProjectFilm() {
         <video key={lang} className="aspect-video w-full rounded-2xl bg-forest" controls playsInline preload="none" width="960" height="540" poster={base+'.webp'} aria-describedby="film-caption" aria-label={t('Cultures prévues à Boapaki','Proposed crops in Boapaki')}>
           <source src={base+'.mp4'} type="video/mp4"/>
         </video>
-        <figcaption id="film-caption" className="mt-3 text-sm">{t('Simulation du projet · 18 s sans son. Une serre et des rangées de légumes laissent place aux arbres fruitiers, aux bananiers et aux ananas.', 'Project visualisation · 18 seconds, no audio. A greenhouse and vegetable beds give way to fruit trees, banana plants and pineapples.')}</figcaption>
+        <figcaption id="film-caption" className="mt-3 text-sm">{t('Avant-projet, illustration non contractuelle · 18 s sans son. Une serre et des rangées de légumes laissent place aux arbres fruitiers, aux bananiers et aux ananas.', 'Preliminary design, for illustration only · 18 seconds, no audio. A greenhouse and vegetable beds give way to fruit trees, banana plants and pineapples.')}</figcaption>
       </figure>
+    </div>
+    <div className="wrap mt-10">
+      <h3 className="text-2xl">{t('De la culture à la conservation', 'From growing to storage')}</h3>
+      <div className="mt-5 grid gap-6 md:grid-cols-3">
+        {[
+          [t('Le jardin et la pépinière','Garden and nursery'),t('Les plans prévoient des parcelles de légumes, de haricots et de soja, ainsi qu’un espace pour les jeunes plants.', 'The plans include vegetable plots, beans and soybeans, as well as space for seedlings.')],
+          [t('Le verger pilote','Pilot orchard'),t('Le projet envisage des bananiers et d’autres arbres fruitiers. Le choix des espèces et le nombre de plants restent à préciser.', 'The project envisions banana plants and other fruit trees. The species and number of plants have yet to be confirmed.')],
+          [t('Après la récolte','After harvest'),t('L’avant-projet prévoit un atelier pour préparer et emballer les récoltes et une chambre froide pour les conserver.', 'The preliminary design includes a workshop to prepare and pack harvested produce and a cold room for storage.')]
+        ].map(([title,text])=><div key={title} className="border-t-2 border-leaf pt-4">
+          <h4 className="text-xl">{title}</h4><p className="mt-2">{text}</p>
+        </div>)}
+      </div>
     </div>
   </section>;
 }

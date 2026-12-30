@@ -1,3 +1,4 @@
+import { MenuRequest } from '@/components/MenuRequest';
 import Image from 'next/image';
 import Link from 'next/link';
 import { getT } from '@/lib/lang-server';
@@ -24,7 +25,7 @@ export async function generateMetadata() {
 }
 
 export default async function Menu() {
-  const { t } = await getT();
+  const { t, lang } = await getT();
   const groups = [
     { title:t('Sauce et mets traditionnels','Sauce and traditional dishes'), items:dishes.slice(0,9) },
     { title:t('Haricots, gombos, graines et fruits','Beans, okra, seeds and fruit'), items:dishes.slice(9) },
@@ -39,8 +40,23 @@ export default async function Menu() {
       <aside className="card p-6"><h2 className="text-2xl">{t('Avant de commander','Before ordering')}</h2>
         <p className="my-4">{t('Les ingrédients indiqués ne sont pas exhaustifs. En cas d’allergie, vérifiez la composition et les conditions de préparation auprès du centre.', 'Ingredients shown are not exhaustive. If you have an allergy, check ingredients and preparation with the centre.')}</p>
         <a className="btn-gold" href={site.whatsapp ? whatsappLink() : '/contact'}>{t('Demander le menu du jour','Ask for today’s menu')}</a>
+        {site.whatsapp && <MenuRequest key={lang} url={whatsappLink()} names={dishes.map(([,fr,en])=>t(fr,en))} />}
       </aside>
     </div>
+    <details className="mt-8 border-y border-line py-4">
+      <summary className="cursor-pointer py-2 text-lg font-semibold text-accent">{t('Quels plats mentionnent du poisson, des crevettes ou des arachides ?', 'Which dishes list fish, shrimp or peanuts?')}</summary>
+      <dl className="mt-3 space-y-3">
+        {([
+          [t('Poisson', 'Fish'), /poisson/i],
+          [t('Crevettes', 'Shrimp'), /crevettes/i],
+          [t('Arachides', 'Peanuts'), /arachides/i],
+        ] as const).map(([label,pattern])=><div key={label}>
+          <dt className="font-semibold text-strong">{label}</dt>
+          <dd>{dishes.filter(d => pattern.test(d[3])).map(d => t(d[1],d[2])).join(', ')}</dd>
+        </div>)}
+      </dl>
+      <p className="mt-4">{t('Ces listes reprennent uniquement les descriptions du menu. L’absence de mention ne garantit pas l’absence d’un ingrédient.', 'These lists only reflect the menu descriptions. An ingredient may be present even when it is not listed.')}</p>
+    </details>
     {groups.map(g=><section key={g.title} className="mt-14 border-t border-line pt-10">
       <h2 className="text-3xl">{g.title}</h2>
       <div className="mt-8 grid gap-x-8 gap-y-10 md:grid-cols-2 xl:grid-cols-3">
@@ -56,6 +72,9 @@ export default async function Menu() {
         <div><dt className="font-semibold text-accent">Djindja</dt><dd>{t('Gingembre', 'Ginger')}</dd></div>
         <div><dt className="font-semibold text-accent">Saka-saka</dt><dd>{t('Feuilles de manioc', 'Cassava leaves')}</dd></div>
         <div><dt className="font-semibold text-accent">Bounga</dt><dd>{t('Poisson fumé', 'Smoked fish')}</dd></div>
+        <div><dt className="font-semibold text-accent">Ndolé</dt><dd>{t('Feuilles amères', 'Bitter leaves')}</dd></div>
+        <div><dt className="font-semibold text-accent">Macabo</dt><dd>{t('Tubercule râpé pour l’ekwang', 'Cocoyam grated for ekwang')}</dd></div>
+        <div><dt className="font-semibold text-accent">Egusi</dt><dd>{t('Graines de courge moulues', 'Ground squash seeds')}</dd></div>
       </dl>
     </aside>
     <Link href="/reservation?pole=alimentation_vivante" className="btn mt-14">{t('Réserver une séance en alimentation vivante','Book a living food session')}</Link>
