@@ -1,4 +1,4 @@
-import '@fontsource/marcellus/400.css';
+﻿import '@fontsource/marcellus/400.css';
 import '@fontsource/source-sans-3/400.css';
 import '@fontsource/source-sans-3/600.css';
 import '@fontsource/source-sans-3/700.css';
@@ -14,16 +14,34 @@ import { isCurrency } from '@/lib/money';
 import { site } from '@/lib/site';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { tr } = await getT();
-  return { metadataBase: new URL(site.url), title: { default: `${site.name} | ${tr(site.baseline)}`, template: `%s | ${site.name}` }, description: `${site.name} : ${tr(site.baseline)}.`, openGraph: { siteName: site.name, type: 'website' } };
+  const { lang, t, tr } = await getT();
+  const description = t(
+    'Découvrez les consultations, les ateliers et les formations de LFD au Cameroun. Réservez une séance au centre ou en visioconférence.',
+    'Explore LFD consultations, workshops and courses in Cameroon. Book a session at the centre or by video call.',
+  );
+  return {
+    metadataBase: new URL(site.url),
+    title: { default: `${site.name} | ${tr(site.baseline)}`, template: `%s | ${site.name}` },
+    description,
+    openGraph: { siteName: site.name, type: 'website', locale: lang === 'en' ? 'en_CM' : 'fr_CM' },
+    twitter: { card: 'summary_large_image' },
+  };
 }
+
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const { lang, t } = await getT(), c = (await cookies()).get('currency')?.value;
+  const organization = {
+    '@context': 'https://schema.org', '@type': 'Organization',
+    name: site.name, url: site.url, logo: new URL('/images/logo-lfd.png', site.url).href,
+    sameAs: site.socials.map(([, url]) => url),
+    email: site.email || undefined, telephone: site.phones[0],
+  };
   return (
     <html lang={lang}><body>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, '\\u003c') }} />
       <Providers lang={lang} currency={isCurrency(c) ? c : 'XAF'}>
         <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-gold focus:p-3 focus:text-black">{t('Aller au contenu', 'Skip to content')}</a>
-        <Header /><main id="contenu">{children}</main><Footer /><CartDrawer />
+        <Header /><main id="contenu" tabIndex={-1} className="scroll-mt-20">{children}</main><Footer /><CartDrawer />
       </Providers></body></html>
   );
 }

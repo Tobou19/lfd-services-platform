@@ -66,12 +66,16 @@ export async function Unavailable({ children }: { children: ReactNode }) { retur
 
 export async function Footer() {
   const { t, tr } = await getT();
-  const col = (title: string, links: [string, string][]) => <div><h2 className="mb-5 text-2xl">{title}</h2><ul>{links.map(([n, h]) => <li key={h}><Link href={h} className="inline-flex min-h-9 items-center hover:text-accent">{n}</Link></li>)}</ul></div>;
+  const col = (title: string, links: [string, string][]) => <div><h2 className="mb-5 text-2xl">{title}</h2><ul>{links.map(([n, h]) => <li key={h}><Link href={h} className="inline-flex min-h-11 items-center hover:text-accent">{n}</Link></li>)}</ul></div>;
   return (
-    <footer className="deep bg-ink pt-16"><div className="wrap grid gap-12 lg:grid-cols-[1fr_2fr_1fr]">
+    <footer className="deep bg-ink pt-14">
+      <div className="wrap mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-8">
+        <Link href="/" className="font-head text-3xl text-strong">{site.name}</Link>
+        <Link href="/contact" className="inline-flex min-h-11 items-center hover:text-accent">{site.address}</Link>
+      </div><div className="wrap grid gap-10 sm:grid-cols-2 lg:grid-cols-[1fr_2fr_1fr]">
       {col(t('Liens rapides', 'Quick links'), [[t('Accueil', 'Home'), '/'], [t('Espace membre', 'Members'), '/espace-membre'], [t('Séminaires', 'Seminars'), '/seminaires'], [t('Académie', 'Academy'), '/academie'], [t('Payer une facture', 'Pay an invoice'), '/payer-facture'], [t('Carrières', 'Careers'), '/carrieres']])}
-      <div className="lg:text-center"><h2 className="mb-5 text-2xl">{t('S’inscrire à La Lettre (LFD)', 'Sign up to The (LFD) Letter')}</h2><Link href="/la-lettre" className="btn-gold">{t('Découvrir et s’inscrire', 'Discover and subscribe')}</Link>
-        {(site.socials.length > 0 || site.whatsapp) && <><h2 className="mb-4 mt-10 text-2xl">{t('Suivez-nous', 'Follow us')}</h2><ul className="flex flex-wrap gap-x-6 gap-y-2 lg:justify-center">{[...site.socials, ...(site.whatsapp ? [['WhatsApp', whatsappLink()]] : [])].map(([n, h]) => <li key={n}><a href={h} className="hover:text-accent">{n}</a></li>)}</ul></>}</div>
+      <div className="order-first rounded-2xl border border-line bg-panel p-6 sm:col-span-2 lg:order-none lg:col-span-1 lg:text-center"><h2 className="mb-5 text-2xl">{t('S’inscrire à La Lettre (LFD)', 'Sign up to The (LFD) Letter')}</h2><Link href="/la-lettre" className="btn-gold">{t('Découvrir et s’inscrire', 'Discover and subscribe')}</Link>
+        {(site.socials.length > 0 || site.whatsapp) && <><h2 className="mb-4 mt-10 text-2xl">{t('Suivez-nous', 'Follow us')}</h2><ul className="flex flex-wrap gap-x-6 gap-y-2 lg:justify-center">{[...site.socials, ...(site.whatsapp ? [['WhatsApp', whatsappLink()]] : [])].map(([n, h]) => <li key={n}><a href={h} className="inline-flex min-h-11 items-center hover:text-accent">{n}</a></li>)}</ul></>}</div>
       {col('Menu', [[t('Réservation', 'Booking'), '/reservation'], [t('Notre travail', 'The Work'), '/notre-travail'], [t('Nos convictions', 'The Belief'), '/nos-convictions'], [t('Notre charte', 'The Charter'), '/notre-charte'], [t('La direction', 'Leadership'), '/la-direction'], [t('Contact', 'Contact'), '/contact']])}
     </div><p className="wrap mt-14 max-w-4xl text-center text-[15px]">{tr(healthNotice)}</p><p className="mt-8 border-t border-line py-6 text-center text-[15px]">© {new Date().getFullYear()} (LFD)-Services. {t('Tous droits réservés.', 'All rights reserved.')}</p></footer>
   );

@@ -1,6 +1,7 @@
 'use client';
 import { Minus, Plus, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { MAX_QUANTITY } from '@/lib/order-validation.mjs';
 import { post } from '@/lib/client';
 import { money, productPrice } from '@/lib/money';
 import { Alert, Field, Submit, useSubmit } from './forms';
@@ -21,11 +22,13 @@ export function CartDrawer() {
           : !cart.length ? <p>{t('Votre panier est vide. Ajoutez un article depuis la boutique.', 'Your cart is empty. Add an item from the store.')}</p>
           : <>
             <ul className="divide-y divide-line">{cart.map(({ product: p, quantity: q }) => (
-              <li key={p.id} className="flex items-center justify-between gap-4 py-4"><div><p className="text-strong">{p.title}</p><p>{money(productPrice(p, currency) * q, currency, lang)}</p></div>
-                <div className="flex items-center text-strong"><button className="flex h-11 w-9 items-center justify-center hover:text-accent" onClick={() => setQty(p, q - 1)} aria-label={`${t('Retirer un', 'Remove one')} ${p.title}`}><Minus size={16} /></button><span className="w-7 text-center tabular-nums">{q}</span><button className="flex h-11 w-9 items-center justify-center hover:text-accent" disabled={!p.is_digital && q >= p.stock_quantity} onClick={() => setQty(p, q + 1)} aria-label={`${t('Ajouter un', 'Add one')} ${p.title}`}><Plus size={16} /></button></div></li>))}</ul>
-            <p className="flex justify-between font-head text-2xl font-semibold text-strong"><span>Total</span><span className="text-accent">{money(total, currency, lang)}</span></p>
+              <li key={p.id} className="flex items-center flex-wrap justify-between gap-2 py-4"><div className="min-w-0 flex-1 basis-36 wrap-anywhere"><p className="text-strong">{p.title}</p><p>{money(productPrice(p, currency) * q, currency, lang)}</p>
+                <button type="button" disabled={busy} className="min-h-11 text-sm underline underline-offset-4" onClick={() => setQty(p, 0)}>{t('Supprimer', 'Remove')}</button></div>
+                <div className="flex items-center text-strong"><button className="flex h-11 w-11 items-center justify-center hover:text-accent" disabled={busy} onClick={() => setQty(p, q - 1)} aria-label={`${t('Retirer un', 'Remove one')} ${p.title}`}><Minus size={16} /></button><span className="w-7 text-center tabular-nums">{q}</span><button className="flex h-11 w-11 items-center justify-center hover:text-accent" disabled={busy || q >= MAX_QUANTITY || (!p.is_digital && q >= p.stock_quantity)} onClick={() => setQty(p, q + 1)} aria-label={`${t('Ajouter un', 'Add one')} ${p.title}`}><Plus size={16} /></button></div></li>))}</ul>
+            <p className="flex flex-wrap justify-between font-head text-2xl font-semibold text-strong"><span>Total</span><span className="text-accent">{money(total, currency, lang)}</span></p>
             {step === 'cart' ? <button className="btn-gold" onClick={() => setStep('form')}>{t('Valider la commande', 'Check out')}</button> : (
               <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.currentTarget)); run(async () => { setOrder(await post('/api/orders', { ...f, currency, items: cart.map((l) => ({ product_id: l.product.id, quantity: l.quantity })) }, lang)); }); }}>
+                <button type="button" disabled={busy} className="min-h-11 text-accent underline underline-offset-4" onClick={() => setStep('cart')}>{t('Retour au panier', 'Back to cart')}</button>
                 <Field label={t('Nom complet', 'Full name')} name="name" required autoComplete="name" /><Field label="Email" name="email" type="email" required autoComplete="email" /><Field label={t('Téléphone', 'Phone')} name="phone" type="tel" required autoComplete="tel" />
                 {physical && <Field label={t('Adresse de livraison', 'Delivery address')} name="address" required autoComplete="street-address" />}
                 {error && <Alert>{error}</Alert>}<Submit busy={busy}>{t('Passer au paiement', 'Proceed to payment')}</Submit>

@@ -1,10 +1,19 @@
-import type { MetadataRoute } from 'next';
+﻿import type { MetadataRoute } from 'next';
 import { listEvents } from '@/lib/events';
 import { listProducts } from '@/lib/products';
 import { nav, site } from '@/lib/site';
+
 export const dynamic = 'force-dynamic';
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages = nav.flatMap((n) => [n.href, ...(n.children ?? []).map((c) => c.href)]).filter((h) => !h.includes('?') && h !== '/espace-membre');
+  const paths = new Set(['/payer-facture']);
+  for (const entry of nav) {
+    for (const { href } of [entry, ...(entry.children ?? [])]) {
+      if (href !== '/espace-membre' && !href.includes('?')) paths.add(href);
+    }
+  }
   const [products, events] = await Promise.all([listProducts(), listEvents()]);
-  return [...new Set([...pages, '/payer-facture', ...products.map((p) => `/boutique/${p.slug}`), ...events.map((e) => `/seminaires/${e.slug}`)])].map((p) => ({ url: site.url + (p === '/' ? '' : p) }));
+  for (const { slug } of products) if (slug) paths.add('/boutique/' + encodeURIComponent(slug));
+  for (const { slug } of events) if (slug) paths.add('/seminaires/' + encodeURIComponent(slug));
+  return Array.from(paths, path => ({ url: new URL(path, site.url).href }));
 }

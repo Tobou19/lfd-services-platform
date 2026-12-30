@@ -4,6 +4,7 @@ import { money } from '@/lib/money';
 import { categories, departments, eventTypes, levels } from '@/lib/site';
 import { browserDb } from '@/lib/supabase/browser';
 import { Alert, Field, Submit, useSubmit } from '../forms';
+import { Dashboard, Access } from './Operations';
 import QrTicketScanner from './QrTicketScanner';
 
 type Row = Record<string, any>; // lignes hétérogènes affichées telles quelles
@@ -58,13 +59,36 @@ function Media() {
   const d = useRows('media_vault', 'id, title, media_type, access_level'), c = useRows('academy_courses', 'id, title');
   return <><Form title="Ajouter un média protégé" label="Envoyer le fichier" save={async (f) => { const storage_path = await upload(f.file); ok(await db().from('media_vault').insert({ title: f.title, media_type: f.media_type, access_level: f.access_level, course_id: f.course_id || null, sort_order: Number(f.sort_order), storage_path })); d.load(); return 'Média ajouté.'; }}>
     <Field label="Titre" name="title" required /><Select label="Type" name="media_type" options={[['video', 'Vidéo'], ['audio', 'Audio'], ['document_pdf', 'Document PDF'], ['replay_seminaire', 'Replay de séminaire']]} /><Select label="Accès" name="access_level" options={[['student', 'Élèves'], ['vip_member', 'Membres VIP'], ['free', 'Libre']]} /><Select label="Cours" name="course_id" empty="Aucun (médiathèque)" options={(c.rows ?? []).map((x) => [x.id, x.title])} /><Field label="Ordre" name="sort_order" type="number" defaultValue={0} required /><Field label="Fichier" name="file" type="file" required /></Form>
-    <p className="mt-4">Un PDF en accès libre, sans cours, est publié dans les archives de La Lettre.</p><List d={d} render={(r) => <><span>{r.title}</span><span className="text-mute">{r.media_type} · {r.access_level}</span></>} /></>;
+    <p className="mt-4">Un PDF en accès libre, sans cours, est publié dans les archives de La Lettre.</p><List d={d} render={(r) => <><span>{r.title}</span><span className="text-mute">{r.media_type} · {r.access_level}</span><EditAsset item={r} done={d.load} /></>} /></>;
+}
+function EditAsset({ item, product = false, done }: { item: Row; product?: boolean; done: () => void }) {
+  const { run, busy, error } = useSubmit();
+  const [saved, setSaved] = useState(false);
+  return <details className="max-w-full">
+    <summary className="cursor-pointer py-3 underline">{product ? 'Changer la couverture' : 'Renommer'}</summary>
+    <form className="grid gap-3" onChange={() => setSaved(false)} onSubmit={e => {
+      e.preventDefault();
+      const value = String(new FormData(e.currentTarget).get('asset')).trim();
+      run(async () => {
+        if (!product && !value) throw new Error('Saisissez un titre.');
+        if (product && value && new URL(value).protocol !== 'https:') throw new Error('URL HTTPS requise.');
+        const update = product ? { cover_image_url: value || null } : { title: value };
+        ok(await db().from(product ? 'products' : 'media_vault').update(update).eq('id', item.id).select('id').single());
+        setSaved(true); done();
+      });
+    }}>
+      {product ? <Field name="asset" label="URL HTTPS de l’image (vide pour retirer)" type="url" pattern="https://.*" defaultValue={item.cover_image_url ?? ''} />
+        : <Field name="asset" label="Titre du média" required maxLength={200} defaultValue={item.title} />}
+      <Submit busy={busy}>Enregistrer</Submit>
+      {error && <Alert>{error}</Alert>}{saved && <Alert ok>Modification enregistrée.</Alert>}
+    </form>
+  </details>;
 }
 function Products() {
-  const d = useRows('products', 'id, sku, title, price_xaf, price_usd, stock_quantity, is_digital, is_active');
+  const d = useRows('products', 'id, sku, title, price_xaf, price_usd, stock_quantity, is_digital, is_active, cover_image_url');
   return <><Form title="Ajouter un article" save={async (f) => { const digital = f.kind === 'digital', file = f.file as File; if (digital && !file.size) throw new Error('Ajoutez le fichier du produit numérique.'); const digital_file_url = digital ? await upload(file) : null; ok(await db().from('products').insert({ sku: f.sku, title: f.title, slug: slugify(f.title), description: f.description || null, category: f.category, price_xaf: Number(f.price_xaf), price_usd: Number(f.price_usd), stock_quantity: Number(f.stock), is_digital: digital, digital_file_url, cover_image_url: f.cover || null })); d.load(); return 'Article publié dans la boutique.'; }}>
     <Field label="Référence (SKU)" name="sku" required /><Field label="Titre" name="title" required /><Select label="Catégorie" name="category" options={opts(categories)} /><Select label="Nature" name="kind" options={[['physical', 'Physique'], ['digital', 'Numérique']]} /><Field label="Prix XAF" name="price_xaf" type="number" min={5} step={5} required /><Field label="Prix USD" name="price_usd" type="number" min={0.5} step={0.01} required /><Field label="Stock" name="stock" type="number" min={0} defaultValue={0} required /><Field label="Image de couverture (URL https)" name="cover" type="url" pattern="https://.*" /><Field label="Fichier (si numérique)" name="file" type="file" className="sm:col-span-2" /><Field label="Description" name="description" area className="sm:col-span-2" /></Form>
-    <List d={d} render={(r) => <><span>{r.title}<br /><span className="text-mute">{r.sku} · {money(r.price_xaf, 'XAF')} · {r.is_digital ? 'numérique' : `${r.stock_quantity} en stock`}</span></span><Toggle table="products" col="is_active" row={r} on="Retirer de la vente" off="Remettre en vente" done={d.load} /></>} /></>;
+    <List d={d} render={(r) => <><span>{r.title}<br /><span className="text-mute">{r.sku} · {money(r.price_xaf, 'XAF')} · {r.is_digital ? 'numérique' : `${r.stock_quantity} en stock`}</span></span><EditAsset product item={r} done={d.load} /><Toggle table="products" col="is_active" row={r} on="Retirer de la vente" off="Remettre en vente" done={d.load} /></>} /></>;
 }
 function Toggle({ table, col, row, on, off, done }: { table: string; col: string; row: Row; on: string; off: string; done: () => void }) {
   const { busy, error, run } = useSubmit();
@@ -85,8 +109,8 @@ function Rates() {
   const d = useRows('booking_rates', 'department, amount_xaf, duration_minutes', 'department'), { error, run, busy } = useSubmit(), [saved, setSaved] = useState('');
   return <><h2 className="text-[28px]">Tarifs des rendez-vous</h2><p className="mt-2">0 XAF affiche « Sur devis » et enregistre la demande sans paiement.</p>{error && <Alert>{error}</Alert>}<List d={d} render={(r) => <form className="flex w-full flex-wrap items-end justify-between gap-4" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); run(async () => { ok(await db().from('booking_rates').update({ amount_xaf: Number(f.get('a')), duration_minutes: Number(f.get('m')) }).eq('department', r.department)); setSaved(r.department); }); }}><span className="font-head text-xl font-semibold">{departments[r.department as keyof typeof departments].fr}{saved === r.department && <span role="status" className="ml-3 text-base text-accent">Enregistré</span>}</span><span className="flex items-end gap-3"><Field label="Prix XAF" name="a" type="number" min={0} step={5} defaultValue={r.amount_xaf} required /><Field label="Minutes" name="m" type="number" min={5} defaultValue={r.duration_minutes} required /><button className="btn" disabled={busy}>Enregistrer</button></span></form>} /></>;
 }
-const TABS = { Factures: Invoices, 'Séminaires': Events, 'Médias': Media, 'Scanner QR': QrTicketScanner, Boutique: Products, 'Académie': Courses, Demandes: Requests, Tarifs: Rates };
-export function AdminConsole() {
-  const [tab, setTab] = useState<keyof typeof TABS>('Factures'), T = TABS[tab];
-  return <><nav aria-label="Sections" className="mb-10 flex flex-wrap gap-2">{(Object.keys(TABS) as (keyof typeof TABS)[]).map((k) => <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)} className={`${tab === k ? 'btn-gold' : 'btn'} !min-h-11 !px-4`}>{k}</button>)}</nav><T key={tab} /></>;
+const TABS = { 'Vue générale': Dashboard, 'Accès et journal': Access, Factures: Invoices, 'Séminaires': Events, 'Médias': Media, 'Scanner QR': QrTicketScanner, Boutique: Products, 'Académie': Courses, Demandes: Requests, Tarifs: Rates };
+export function AdminConsole({ isAdmin }: { isAdmin: boolean }) {
+  const [tab, setTab] = useState<keyof typeof TABS>('Vue générale'), T = !isAdmin && tab === 'Accès et journal' ? Dashboard : TABS[tab];
+  return <><nav aria-label="Sections" className="mb-10 flex flex-wrap gap-2">{(Object.keys(TABS) as (keyof typeof TABS)[]).filter(k => isAdmin || k !== 'Accès et journal').map((k) => <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)} className={`${tab === k ? 'btn-gold' : 'btn'} !min-h-11 !px-4`}>{k}</button>)}</nav><T key={tab} /></>;
 }

@@ -1,0 +1,54 @@
+﻿# LFD Services · Revue de la branche refonte-lfd
+
+Périmètre local sous Node 22.24.0. B consigne les observations de conception et les contrôles défensifs. Aucune intrusion, transaction financière ou intervention sur la production. Les mesures commerciales restent à établir.
+
+## 1 · Identité et mouvement
+
+- **A — Médias et outils**. Sur les volumes C et E, 41 590 chemins de fichiers accessibles correspondant aux extensions recherchées, ressources logicielles incluses. Inventaire privé hors Git. Photos LFD mains et plantes, fruits et légumes, conférence. Recadrage du panneau supérieur droit de 206_Cultures_maraicheres_legumes.png avec Sharp, WebP de 82 348 octets. Les deux présentations ABA Center évoquent dix services et pèsent plus de 286 Mo chacune. Les treize GLB repérés ne sont pas nécessaires à cette composition.
+- **B — Diagnostic**. Le bandeau initial montait trois images et changeait de texte toutes les sept secondes.
+- **C — Réalisation**. HeroSlider monte une image à la fois avec Next Image. Perspective CSS au pointeur, sauf sur écran étroit ou en mode mouvement réduit. Palette forêt, ivoire et or. Aucune nouvelle dépendance de production.
+- **D — Validation**. Captures Chrome sur ordinateur et mobile. Aucun modèle WebGL ni film publié. Vérifier la licence du nouveau visuel et les autorisations des personnes identifiables avant diffusion.
+
+## 2 · Accueil
+
+- **A**. React, Lucide, photos de la section précédente, textes bilingues.
+- **B**. Les raccourcis de réservation et de boutique nécessitaient de parcourir plusieurs messages ou sections.
+- **C**. Deux liens permanents, quatre accès rapides, trois réponses dépliables et chiffres de mission existants. Aucun avis client inventé.
+- **D**. Passage à la deuxième image et ouverture de la FAQ dans Chrome. Pour mesurer la conversion, comparer le nombre de réservations confirmées au nombre de visites du parcours, après validation du dispositif de mesure.
+
+## 3 · Mobile
+
+- **A**. Tailwind, HTML dialog, affichage adaptatif des images.
+- **B**. Les déplacements automatiques des contenus et la navigation dense compliquaient la lecture sur petit écran.
+- **C**. Menu modal, recherche et sélection de devise, contrôles tactiles, mouvement réduit, ajustements du panier.
+- **D**. Accueil, boutique, réservation et services répondent HTTP 200 sans débordement horizontal du document à 320, 375 et 1 440 px dans Chrome. Tester encore Safari iOS, clavier seul, lecteur d’écran, réseau lent et performances réelles. Aucune mesure de 60 FPS ni de Core Web Vitals en production.
+
+## 4 · Recherche et commerce
+
+- **A**. JavaScript local, tests Node, catalogue et tarifs Supabase existants.
+- **B**. La normalisation des lignes et les calculs monétaires exigeaient des règles partagées et testables.
+- **C**. lib/order-validation.mjs regroupe les identifiants, limite le panier à 50 lignes et 999 unités par produit et additionne en unités monétaires entières. app/api/orders/route.ts relit les prix et le stock actifs. Recherche par intentions, synonymes et préfixes, tri et suggestions TF-IDF par similarité textuelle. Pas de modèle conversationnel ni de profilage.
+- **D**. Onze tests locaux passent, dont cinq ajoutés. La création de la commande et de ses lignes reste en deux écritures avec suppression compensatoire. Les prestataires de paiement ne sont pas connectés à ce test.
+
+## 5 · Administration
+
+- **A**. Console React, client Supabase, migration supabase/admin-controls.sql à appliquer une fois après schema.sql sur une copie de test.
+- **B**. Il manquait une vue consolidée des opérations en attente et un historique dédié des changements de rôles.
+- **C**. Quatre compteurs actualisés toutes les 60 secondes si la page est visible. Confirmation de rôle, contrôle administrateur, protection contre la modification de son propre rôle et vérification du rôle précédent. Historique des changements de rôle et des créations ou modifications de dix tables, alerte interne sur 24 heures. Renommage des médias et édition des couvertures de produits par URL.
+- **D**. Compilation et comparaison avec le schéma versionné uniquement. Sur préproduction, vérifier avec des comptes de démonstration les vues client, personnel et administrateur, un changement de rôle confirmé et son événement. Le journal ne couvre pas les suppressions, peut avoir un acteur absent pour les opérations serveur et reste modifiable par un administrateur de base. Pas de stockage immuable externe ni d’alerte hors console.
+
+## 6 · Audit et priorités
+
+- **A**. Next Metadata, JSON-LD Organization, sitemap, TypeScript, Chrome et Playwright hors dépôt.
+- **B**. Sans environnement connecté, la compilation ne démontre ni l’encaissement, ni les permissions en base, ni la conformité juridique.
+- **C**. Métadonnées bilingues, liens de catalogue et événements normalisés, navigation clavier et lien vers le contenu.
+- **D**. Validation locale par les commandes ci-dessous. Priorités avant généralisation.
+
+1. **P0 avant publication** — Vérifier les droits des visuels, les coordonnées de l’éditeur, les conditions de vente, annulations, livraisons, remboursements, les finalités de traitement et durées de conservation avec le responsable compétent. Valider les contenus de santé, les pays desservis et les chiffres de mission. Aucun avis juridique ou médical délivré.
+2. **P0 avant encaissement** — Sur préproduction isolée, sauvegarder la base, appliquer la migration, vérifier les comptes et les historiques. Utiliser les scénarios officiels de test Stripe et CinetPay pour succès, annulation, remboursement et notification répétée. Vérifier une seule délivrance et le rapprochement facture, commande et stock. Regrouper les écritures de commande dans une transaction SQL et définir la réservation de stock.
+3. **P1** — Exporter les événements vers une destination indépendante à rétention contrôlée, configurer les alertes et tester la restauration. Vérifier l’indexation sur le domaine définitif, les données structurées, les traductions et les performances sur téléphone réel.
+4. **P2** — Mesurer les recherches sans réponse et les abandons avec des données agrégées. Évaluer un assistant conversationnel seulement sur des réponses validées, sans collecte de données de santé.
+
+## Reproduire
+
+Avec Node 22 et le fichier de verrouillage du dépôt, exécuter npm ci, npm test puis npm run build -- --webpack. Démarrer avec npm start. Les portails connectés nécessitent une configuration de test conforme au README. Ne jamais versionner .env.local.

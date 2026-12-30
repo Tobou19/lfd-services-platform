@@ -7,5 +7,5 @@ export default async function Page() {
   const user = await currentUser(); if (!user) redirect('/connexion?redirect=/admin');
   const { data } = await (await asUser()).from('profiles').select('role').eq('id', user.id).single();
   if (!['admin', 'staff'].includes(data?.role)) redirect('/?error=unauthorized_admin');
-  return <div className="wrap py-14"><h1 className="mb-8 text-[42px]">Console (LFD)-Services</h1><AdminConsole /></div>;
+  return <div className="wrap py-14"><h1 className="mb-8 text-[42px]">Console (LFD)-Services</h1><AdminConsole isAdmin={data?.role === 'admin'} /></div>;
 }
