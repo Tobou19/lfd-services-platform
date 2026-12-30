@@ -1,4 +1,4 @@
-﻿import Image from 'next/image';
+import Image from 'next/image';
 import Link from 'next/link';
 import { getT } from '@/lib/lang-server';
 import { site, whatsappLink } from '@/lib/site';
@@ -45,7 +45,7 @@ export default async function Menu() {
       <h2 className="text-3xl">{g.title}</h2>
       <div className="mt-8 grid gap-x-8 gap-y-10 md:grid-cols-2 xl:grid-cols-3">
         {g.items.map(([id,fr,en,desc,detail])=><article key={id} className="flex items-center gap-4">
-          <Image className="size-24 shrink-0 lg:size-28" src={'/medias-lfd/'+id+'.webp'} width={112} height={112} alt=""/>
+          <Image className="size-24 shrink-0 lg:size-28" src={'/illustrations-lfd/'+id+'.webp'} width={112} height={112} alt=""/>
           <div><h3 className="mb-2 text-2xl">{t(fr,en)}</h3><p>{t(desc,detail)}</p></div>
         </article>)}
       </div>

@@ -53,7 +53,7 @@ test('Menu vivant — treize plats distincts et leurs illustrations WebP', () =>
   assert.equal(ids.length, 13);
   assert.equal(new Set(ids).size, 13);
   for (const id of ids) {
-    const image = readFileSync(new URL('../public/medias-lfd/' + id + '.webp', import.meta.url));
+    const image = readFileSync(new URL('../public/illustrations-lfd/' + id + '.webp', import.meta.url));
     assert.equal(image.toString('ascii', 8, 12), 'WEBP', id);
   }
   inOrder(menu, ['groups.map(', 'g.items.map(', '<Image', 't(fr,en)', 't(desc,detail)']);
