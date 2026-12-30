@@ -11,7 +11,7 @@ export const site = {
   name: '(LFD)-Services',
   url: process.env.NEXT_PUBLIC_APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000'),
   baseline: l('Centre de santé naturelle', 'Natural health centre'),
-  email: env.email || '', whatsapp: env.whatsapp || '',
+  email: env.email || '', whatsapp: env.whatsapp ?? '+237 671 836 002',
   phones: (process.env.NEXT_PUBLIC_PHONES || '').split(',').map((p) => p.trim()).filter(Boolean),
   address: env.address || 'Yaoundé · Bafoussam, Cameroun',
   socials: [

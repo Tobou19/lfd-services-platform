@@ -4,10 +4,10 @@ Périmètre local sous Node 22.24.0. B consigne les observations de conception e
 
 ## 1 · Identité et mouvement
 
-- **A — Médias et outils**. Sur les volumes C et E, 41 590 chemins de fichiers accessibles correspondant aux extensions recherchées, ressources logicielles incluses. Inventaire privé hors Git. Bandeau original conservé avec ses trois images. Visuel supplémentaire dans la FAQ sur ordinateur. Recadrage du panneau supérieur droit de 206_Cultures_maraicheres_legumes.png avec Sharp, WebP de 82 348 octets. Les deux présentations ABA Center évoquent dix services et pèsent plus de 286 Mo chacune. Les treize GLB repérés ne sont pas nécessaires à cette composition.
+- **A — Médias et outils**. Sur les volumes C et E, 41 590 chemins de fichiers accessibles correspondant aux extensions recherchées, ressources logicielles incluses. Inventaire privé hors Git. Bandeau original conservé avec ses trois images. Visuel supplémentaire dans la FAQ sur ordinateur. Les poivrons de la FAQ sont une illustration originale du même ensemble que le menu. Les deux présentations ABA Center évoquent dix services et pèsent plus de 286 Mo chacune. Les treize GLB repérés ne sont pas nécessaires à cette composition.
 - **B — Diagnostic**. Le bandeau initial montait trois images et changeait de texte toutes les sept secondes.
 - **C — Réalisation**. HeroSlider conserve ses trois messages, donne la priorité au visuel courant et suspend la progression en arrière-plan. Perspective CSS sur les cartes des portails au survol. Palette initiale conservée. Aucune nouvelle dépendance de production.
-- **D — Validation**. Captures Chrome sur ordinateur et mobile. Aucun modèle WebGL ni film publié. Vérifier la licence du nouveau visuel et les autorisations des personnes identifiables avant diffusion.
+- **D — Validation**. Captures Chrome sur ordinateur et mobile. Deux extraits vidéo de la visite virtuelle du projet agricole sont proposés sur demande. Les 13 photos extraites du menu ne sont pas incluses dans cette livraison.
 
 ## 2 · Accueil
 
@@ -60,3 +60,10 @@ Avec Node 22 et le fichier de verrouillage du dépôt, exécuter npm ci, npm tes
 - tests/supabase-admin.test.mjs applique schema.sql puis admin-controls.sql sur PGlite. Données de démonstration, comptes et stockage simulés. Contrôles des rôles, du journal et des règlements.
 - Sur le projet Supabase lfd-services-platform, 15 tables publiques avec RLS activée avant migration. La fonction settle_payment a traité une commande fictive de 300 XAF, puis reconnu le doublon. Stock de 10 à 7 puis 7. Annulation de la sous-transaction et vérification de l’absence des quatre enregistrements. Ce test séquentiel ne mesure pas les appels concurrents.
 - Migration lfd_04_admin_controls (20261230125751) déployée sur le projet lfd-services-platform. Ne pas la rejouer sur ce projet. Les 11 déclencheurs sont actifs et la sécurité par ligne est activée sur admin_events. Après migration, nouvelle vérification du règlement, du doublon et de la création de l’événement de commande avec annulation des données de test. Les changements de rôle ont été testés sur des comptes fictifs locaux.
+
+## Complément éditorial · contenus LFD
+
+- Les 13 préparations reprennent les menus LFD illustré et Caraïbes. Le lexique suit la fiche des ingrédients. Les illustrations des ingrédients et les poivrons de la FAQ ont été créés avec ImageGen puis conditionnés en WebP. Les illustrations ne constituent pas un guide botanique.
+- Les indications de trajet reprennent les fiches bilingues de Yaoundé et Bafoussam. Les horaires spécifiques à certaines démarches ne sont pas présentés comme horaires généraux. La configuration WhatsApp du site reste prioritaire sur le numéro du communiqué public.
+- Les deux extraits muets de 18 secondes proviennent des visites APS10 en français et en anglais du projet ABA Mega Center 2. Ils sont identifiés comme simulations. Affiches extraites de chaque vidéo. Aucun fichier Office, inventaire privé ni dossier individuel inclus.
+- Les 24 tests Node couvrent notamment la présence des images, les liens du menu, les vidéos et les sections historiques.

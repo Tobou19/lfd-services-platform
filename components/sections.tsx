@@ -32,7 +32,7 @@ export async function HowWeHelp() {
 export async function ServicesGrid() {
   const { tr } = await getT();
   return <div className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">{services.map((s, i) => (
-    <article key={i} className="group"><Photo k={servicePhotos[i]} decorative sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="mb-6 aspect-[4/3] w-full" /><p className="font-head text-[44px] font-semibold leading-none text-accent">{nn(i)}</p><h3 className="mt-4 text-2xl"><Link href={s.href} className="hover:text-accent">{tr(s.title)}</Link></h3><p className="mt-3">{tr(s.text)}</p></article>))}</div>;
+    <article key={i} className="group"><Photo k={servicePhotos[i]} decorative sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="mb-6 aspect-[4/3] w-full" /><p className="font-head text-[44px] font-semibold leading-none text-accent">{nn(i)}</p><h3 className="mt-4 text-2xl"><Link href={s.href} className="hover:text-accent">{tr(s.title)}</Link></h3><p className="mt-3">{tr(s.text)}</p>{s.href.includes("pole=alimentation_vivante") && <Link className="mt-2 inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-4" href="/menu-vivant">{tr({fr:"Voir le menu vivant",en:"View the living food menu"})} ↗</Link>}</article>))}</div>;
 }
 export async function Figures() {
   const { t, tr } = await getT();

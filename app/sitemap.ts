@@ -6,7 +6,7 @@ import { nav, site } from '@/lib/site';
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const paths = new Set(['/payer-facture']);
+  const paths = new Set(['/payer-facture', '/menu-vivant']);
   for (const entry of nav) {
     for (const { href } of [entry, ...(entry.children ?? [])]) {
       if (href !== '/espace-membre' && !href.includes('?')) paths.add(href);

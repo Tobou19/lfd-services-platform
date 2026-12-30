@@ -44,3 +44,42 @@ test('Navigation — groupes et destinations historiques sur ordinateur et mobil
   ]);
   inOrder(read('components/Header.tsx'), ['nav.map(', 'n.children.map(', 'nav.map(', 'n.children.map(']);
 });
+
+test('Menu vivant — treize plats distincts et leurs illustrations WebP', () => {
+  const menu = read('app/menu-vivant/page.tsx');
+  const dishes = menu.match(/const dishes\s*=\s*\[([\s\S]*?)\];/)?.[1];
+  assert.ok(dishes);
+  const ids = Array.from(dishes.matchAll(/\[\s*['"]([a-z-]+)['"]/g), m => m[1]);
+  assert.equal(ids.length, 13);
+  assert.equal(new Set(ids).size, 13);
+  for (const id of ids) {
+    const image = readFileSync(new URL('../public/medias-lfd/' + id + '.webp', import.meta.url));
+    assert.equal(image.toString('ascii', 8, 12), 'WEBP', id);
+  }
+  inOrder(menu, ['groups.map(', 'g.items.map(', '<Image', 't(fr,en)', 't(desc,detail)']);
+});
+
+test('Services — menu accessible dans la grille et la page, retour et réservation', () => {
+  inOrder(read('app/services/page.tsx'), [
+    '<PageTitle', '<ServicesGrid', 'id="alimentation"', 'href="/menu-vivant"',
+    '<Photo k="legumes"', '<MessageForm', '<HowWeHelp', '<Figures',
+  ]);
+  inOrder(read('components/sections.tsx'), ['href={s.href}', 'pole=alimentation_vivante', 'href="/menu-vivant"']);
+  inOrder(read('app/menu-vivant/page.tsx'), ['href="/services#alimentation"', 'href="/reservation?pole=alimentation_vivante"']);
+  assert.match(read('app/sitemap.ts'), /['"]\/menu-vivant['"]/);
+});
+
+test('Notre travail — vidéo bilingue intégrée sans déplacer les sections historiques', () => {
+  assert.match(read('app/notre-travail/page.tsx'), /<AboutPage slug="notre-travail"/);
+  inOrder(read('components/AboutPage.tsx'), [
+    '<Backdrop', 'a.paragraphs.map(', '<AfricaMap', "slug === 'notre-travail' && <ProjectFilm",
+    '<Shortcuts', '<HowWeHelp', '<Figures',
+  ]);
+  const film = read('components/ProjectFilm.tsx');
+  inOrder(film, ["'/medias-lfd/cultures-' + lang", 'href="/menu-vivant"', '<video', 'controls', 'preload="none"', 'poster=', '<source', 'video/mp4', '<figcaption']);
+  for (const lang of ['fr', 'en']) {
+    const base = '../public/medias-lfd/cultures-' + lang;
+    assert.equal(readFileSync(new URL(base + '.mp4', import.meta.url)).toString('ascii', 4, 8), 'ftyp');
+    assert.equal(readFileSync(new URL(base + '.webp', import.meta.url)).toString('ascii', 8, 12), 'WEBP');
+  }
+});
