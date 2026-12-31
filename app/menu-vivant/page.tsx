@@ -20,6 +20,16 @@ const dishes = [
   ['baies', 'Baies Njapchēh', 'Njapchēh berries', 'Baies locales fraîches, légèrement assaisonnées.', 'Fresh local berries with a light seasoning.'],
 ];
 
+/** Boissons du menu 2027 : composition uniquement. */
+const drinks = [
+  ['Living Cucunas', 'Concombre et ananas.', 'Cucumber and pineapple.'],
+  ['Vital Lemonade', 'VITAF et citron.', 'VITAF and lemon.'],
+  ['Living Pastequenas', 'Concombre, ananas et pastèque.', 'Cucumber, pineapple and watermelon.'],
+  ['Exotic Natural Drinks', 'Mélange de plusieurs plantes.', 'A blend of several plants.'],
+  ['YaCaNa', 'Yaourt, cacao nature et plantes.', 'Yoghurt, natural cacao and plants.'],
+  ['Don Cream', 'Lait de coco et VITAF.', 'Coconut milk and VITAF.'],
+];
+
 export async function generateMetadata() {
   return { title: (await getT()).t('Le menu vivant', 'Living food menu') };
 }
@@ -66,6 +76,15 @@ export default async function Menu() {
         </article>)}
       </div>
     </section>)}
+    <section className="mt-14 border-t border-line pt-10">
+      <h2 className="text-3xl">{t('Boissons vivantes','Living drinks')}</h2>
+      <p className="mt-3 max-w-3xl">{t('Prix indicatif du menu 2027 : 3 $ US la prise. Demandez au centre la composition complète en cas d’allergie.', 'Indicative price from the 2027 menu: US$3 per serving. Ask the centre for the full ingredients if you have an allergy.')}</p>
+      <dl className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
+        {drinks.map(([name,desc,detail])=><div key={name} className="border-l-2 border-gold pl-5"><dt className="font-head text-2xl text-strong">{name}</dt><dd className="mt-1">{t(desc,detail)}</dd></div>)}
+      </dl>
+      <div className="card mt-10 p-6"><h3 className="text-2xl">{t('Service premium : gambas et sauce vivante','Premium service: king prawns and living sauce')}</h3>
+        <p className="mt-2">{t('Des gambas servies avec des légumes et de l’igname. Le service premium comprend 2 verres de boisson vivante pour 5 000 F ou 4 verres pour 10 000 F.', 'King prawns served with vegetables and yam. Premium service includes 2 glasses of living drinks for 5,000 F or 4 glasses for 10,000 F.')}</p></div>
+    </section>
     <aside className="card mt-12 p-6 md:p-9">
       <h2 className="text-3xl">{t('Les mots de la cuisine LFD', 'LFD kitchen glossary')}</h2>
       <dl className="mt-5 grid gap-5 sm:grid-cols-3">

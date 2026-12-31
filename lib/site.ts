@@ -117,7 +117,7 @@ export const figures = [
 ];
 
 /** Mur de marques : noms confirmés uniquement. Ajoutez vos partenaires ici. */
-export const brands = ['ABA SHOP', 'ABA MALL', 'MTN MoMo', 'Orange Money', 'Stripe', 'CinetPay'];
+export const brands = ['ABA SHOP', 'ABA MALL', 'OHM AUTOS', 'MTN MoMo', 'Orange Money', 'Stripe', 'CinetPay'];
 
 export const about = {
   'la-mission': { title: l('La mission', 'The Mission'), paragraphs: [mission.text,

@@ -27,14 +27,20 @@ export const photos = {
   jusVerre: { file: 'lfd-jus-carotte-verre', alt: l('Jus de carotte avec une paille', 'Carrot juice with a straw') },
   legumes: { file: 'lfd-legumes-fruits', alt: l('Assortiment de légumes et de fruits frais', 'Assortment of fresh vegetables and fruit') },
   plantes: { file: 'lfd-mains-plantes', alt: l('Mains tenant des plantes', 'Hands holding plants') },
+  centre: { file: 'lfd-centre', alt: l('Façade verte d’un centre (LFD)-Services', 'Green façade of an (LFD)-Services centre') },
   bandeau: { file: 'lfd-bandeau-plantes', alt: l('Plantes', 'Plants') },
 };
-/** Vos produits en images, affichés sous la boutique. Complétez `title` pour ajouter une légende. */
-export const productPhotos: { file: string; title?: ReturnType<typeof l> }[] = [
-  { file: 'lfd-produit-beurre-cacao', title: l('Beurre de cacao pressé à froid, 250 g', 'Cold-pressed cacao butter, 250 g') },
-  { file: 'lfd-produit-soin-capillaire', title: l('Soin capillaire, 500 g', 'Hair care, 500 g') },
-  { file: 'lfd-produit-soin-buccal', title: l('Soin buccal', 'Buccal care') },
-  ...['1', '2', '3', '4', '5', '6', '7', '8'].map((n) => ({ file: `lfd-produit-${n}` })),
+/** Vos produits en images, affichés sous la boutique. `title` ajoute une légende, `usd` le prix du menu 2027 en dollars américains. */
+export const productPhotos: { file: string; title?: ReturnType<typeof l>; usd?: number }[] = [
+  { file: 'lfd-produit-beurre-cacao', title: l('Beurre de cacao pressé à froid, 250 g', 'Cold-pressed cacao butter, 250 g'), usd: 17 },
+  { file: 'lfd-produit-soin-capillaire', title: l('Soin capillaire, 500 g', 'Hair care, 500 g'), usd: 17 },
+  { file: 'lfd-produit-soin-buccal', title: l('Soin buccal', 'Buccal care'), usd: 17 },
+  { file: 'lfd-produit-4', title: l('VITAF, aliment vital, 500 g', 'VITAF, Vital Food, 500 g'), usd: 25 },
+  { file: 'lfd-produit-5', title: l('Vital Fufu, 500 g', 'Vital Fufu, 500 g'), usd: 25 },
+  { file: 'lfd-produit-6', title: l('Royal Sandwich', 'Royal Sandwich'), usd: 9 },
+  // lfd-produit-8 est écarté : son étiquette porte une promesse de guérison.
+  ...['2', '3', '7'].map((n) => ({ file: `lfd-produit-${n}`, title: l('Nourriture vivante', 'Living food') })),
+  { file: 'lfd-produit-1' },
 ];
 export type PhotoKey = keyof typeof photos;
 /** Une photo par service, dans l'ordre de `services` (lib/site.ts). */

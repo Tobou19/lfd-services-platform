@@ -1,4 +1,5 @@
-﻿import Link from 'next/link';
+﻿import Image from 'next/image';
+import Link from 'next/link';
 import { getT } from '@/lib/lang-server';
 
 export async function ProjectFilm() {
@@ -30,6 +31,20 @@ export async function ProjectFilm() {
           <h4 className="text-xl">{title}</h4><p className="mt-2">{text}</p>
         </div>)}
       </div>
+      <h3 className="mt-12 text-2xl">{t('Les espaces imaginés', 'The planned spaces')}</h3>
+      <p className="mt-2">{t('Images de synthèse d’un avant-projet : ces espaces ne sont pas construits et peuvent évoluer.', 'Computer-generated images of a preliminary design: these spaces are not built and may change.')}</p>
+      <ul className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6">
+        {[
+          ['reception', t('Réception centrale', 'Central reception')],
+          ['cabinet', t('Cabinet médical', 'Medical office')],
+          ['pharmacie', t('Pharmacie et boutique', 'Pharmacy and shop')],
+          ['jardin', t('Jardin thérapeutique', 'Therapeutic garden')],
+          ['cuisine', t('Cuisine professionnelle', 'Professional kitchen')],
+          ['auditorium', t('Auditorium', 'Auditorium')],
+        ].map(([file, label]) => <li key={file}><figure>
+          <Image className="aspect-[4/3] w-full rounded-2xl object-cover" src={`/medias-lfd/aba-${file}.webp`} width={1200} height={900} sizes="(min-width: 1220px) 380px, (min-width: 768px) 33vw, 50vw" alt="" />
+          <figcaption className="mt-2 text-strong">{label}</figcaption></figure></li>)}
+      </ul>
     </div>
   </section>;
 }

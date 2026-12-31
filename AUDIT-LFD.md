@@ -98,3 +98,11 @@ Les six agents ont terminé. Les agents documentaires ont inventorié les 144 re
 - Deux clients PostgreSQL ont demandé le dernier article sur une base temporaire. Après validation de la première transaction, la seconde a reçu un refus de stock.
 - Migration lfd_06_order_reservation, version 20261230204346, appliquée sur Supabase. La route de commande utilise lfd_reserve_order. La fonction place_order(jsonb,jsonb) existante reste en place. Le serveur réserve les quantités pendant 60 minutes, avec 25 minutes pour lancer le paiement. Vérification distante avec données fictives annulées après contrôle du montant, de la disponibilité et du règlement en double.
 - Les prestataires Stripe et CinetPay restent simulés. Les remboursements, les notifications tardives au-delà de la retenue et les parcours authentifiés avec des comptes de démonstration nécessitent encore des essais intégrés.
+
+## Ressources LFD reçues le 31 décembre 2026
+
+- Boutique : produits nommés, prix en dollars repris du menu 2027 et présentés comme indicatifs. La photo `lfd-produit-8` n'est plus affichée, car son étiquette porte une promesse de guérison.
+- Contact : photo de la façade d'un centre, repères de Douala, d'Abakaliki et de Libreville repris de la page 13 du menu 2027.
+- Menu vivant : six boissons décrites par leur seule composition et service premium.
+- Notre travail : six images de synthèse du projet ABA Mega Center 2, signalées comme non construites.
+- Non publiés : affiches et descriptions qui annoncent la prévention ou le traitement de maladies, produits NDC, TET, EFT, RVH et RGH, schéma automobile de marque tierce, tarifs d'hébergement.
